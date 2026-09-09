@@ -3,7 +3,6 @@
 #include "bridges.hpp"
 #include "fpga_image.hpp"
 #include "fpga_loader.hpp"
-#include "h2f_reg32.hpp"
 
 
 int main( void )
@@ -23,17 +22,7 @@ int main( void )
         goto error;
     }
 
-    if (bridge_enable(ALT_BRIDGE_H2F) != ALT_E_SUCCESS) {
-        printf("ERROR: H2F bridge initialization failed.\n");
-        goto error;
-    }
-
     printf("INFO: Initialization complete.\n\n");
-
-    if (h2f_reg32_run() != ALT_E_SUCCESS) {
-        printf("ERROR: H2F register example failed.\n");
-        goto error;
-    }
 
 error:
 
