@@ -56,11 +56,8 @@ CXXFLAGS			:= $(INCLUDES) \
 						-fno-exceptions -fno-rtti \
 						-MMD -MP
 
-LIBS := $(COMPONENTS)/libs
-
 HWLIB_SRC := $(HWLIB_DIR)/src/utils/alt_p2uart.c \
 			$(HWLIB_DIR)/src/utils/alt_printf.c \
-			$(wildcard $(HWLIB_DIR)/src/soc_cv_av/*.c) \
 			$(wildcard $(HWLIB_DIR)/src/hwmgr/*.c) \
 			$(wildcard $(HWLIB_DIR)/src/hwmgr/soc_cv_av/*.c) \
 			$(HWLIB_DIR)/src/hwmgr/soc_cv_av/alt_bridge_f2s_gnu.s
@@ -80,14 +77,7 @@ DEPS := $(OBJS:.o=.d)
 
 -include $(DEPS)
 
-$(HWLIB_SRC):
-	$(shell cp -r $(HWLIB_ROOT) $(HWLIB_DIR) )
-	$(shell mkdir -p $(OBJ_DIR)/$(HWLIB_DIR)/src/utils)
-	$(shell mkdir -p $(OBJ_DIR)/$(HWLIB_DIR)/src/hwmgr/soc_cv_av)
-	$(shell mkdir -p $(OBJ_DIR)/$(HWLIB_DIR)/src/safeclib)
-
 #///////
-IMG := sdcard.img
 BAREMETAL_WITH_SPL := $(BUILD_DIR)/baremetal-with-spl.sfp
 SPL := $(BUILD_DIR)/baremetal-spl.sfp
 ELF := $(BUILD_DIR)/$(TARGET).axf
@@ -126,7 +116,7 @@ $(BIN): $(ELF)
 	$(OC) -O binary $(ELF) $@
 
 $(ELF): $(OBJS) $(RBF_OBJ)
-	$(LD) $(LDFLAGS) -L$(LIBS) -T$(LINKER_SCRIPT) $(MULTILIBFLAGS) $(OBJS) $(RBF_OBJ) -o $@
+	$(LD) $(LDFLAGS) -T$(LINKER_SCRIPT) $(MULTILIBFLAGS) $(OBJS) $(RBF_OBJ) -o $@
 
 $(OBJ_DIR)/%.o : %.cpp Makefile
 	mkdir -p $(@D)
