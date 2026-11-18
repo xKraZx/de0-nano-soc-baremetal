@@ -1,3 +1,39 @@
+/*
+ * Skrypt linkera programu bare-metal dla DE0-Nano-SoC (Cyclone V SoC).
+ *
+ * Pochodzenie: oparty na skrypcie cycloneV-dk-ram.ld z Sourcery CodeBench
+ * Lite 2016.11-88 (Mentor Graphics), rozprowadzanym z Intel SoC FPGA
+ * Embedded Development Suite (SoC EDS) 18.1. Z oryginału pochodzą: regiony
+ * MEMORY oraz obsługa .init/.fini, .preinit_array, .init_array,
+ * .fini_array i symbole ich granic. Informacja o prawach autorskich
+ * i licencja oryginału (bez zmian):
+ *
+ *   Copyright (c) 2007-2010 CodeSourcery, Inc.
+ *   Copyright (c) 2010-2017 Mentor Graphics, Inc.
+ *
+ *   The authors hereby grant permission to use, copy, modify, distribute,
+ *   and license this software and its documentation for any purpose, provided
+ *   that existing copyright notices are retained in all copies and that this
+ *   notice is included verbatim in any distributions.  No written agreement,
+ *   license, or royalty fee is required for any of the authorized uses.
+ *   Modifications to this software may be copyrighted by their authors
+ *   and need not follow the licensing terms described here, provided that
+ *   the new terms are clearly indicated on the first page of each file where
+ *   they apply.
+ *
+ * Zmiany względem oryginału (projekt de0-nano-soc-baremetal):
+ *  - usunięte środowisko uruchomieniowe CS3 (__cs3_*, GROUP z libcs3*,
+ *    INCLUDE arm-names.inc, tablica regionów __cs3_regions),
+ *  - punkt wejścia _socfpga_main i sekcja .vectors na początku obszaru ram,
+ *    zgodnie z konwencją HWLib (sw/components/hwlib/src/linkerscripts/
+ *    cvav-ddr.ld, sw/src/startup.s),
+ *  - nowy układ sekcji z symbolami granic (__text_start, __rodata_start,
+ *    __data_start itd.), osobne sekcje .ARM.extab i .ARM.exidx,
+ *  - bitstream FPGA (de0_nano_soc.o) w .data z wyrównaniem do 32 B,
+ *  - stos 10 MiB na końcu obszaru ram (_stack), granica sterty __heap_limit,
+ *  - długość obszaru ram 1007M (oryginał: 1023M).
+ */
+
 OUTPUT_FORMAT("elf32-littlearm", "elf32-bigarm",
               "elf32-littlearm")
 
