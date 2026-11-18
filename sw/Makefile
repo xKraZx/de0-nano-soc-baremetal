@@ -115,7 +115,7 @@ binary_file: $(BIN)
 $(BIN): $(ELF)
 	$(OC) -O binary $(ELF) $@
 
-$(ELF): $(OBJS) $(RBF_OBJ)
+$(ELF): $(OBJS) $(RBF_OBJ) $(LINKER_SCRIPT)
 	$(LD) $(LDFLAGS) -T$(LINKER_SCRIPT) $(MULTILIBFLAGS) $(OBJS) $(RBF_OBJ) -o $@
 
 $(OBJ_DIR)/%.o : %.cpp Makefile
@@ -150,6 +150,7 @@ build-mkimage: $(MKIMAGE)
 
 $(MKIMAGE): $(UNTAR_STAMP) $(CONFIG_STAMP)
 	make -C $(UBOOT_DIR) tools/mkimage
+	@touch $@
 #///////////
 .PHONY: config
 config: $(CONFIG_STAMP)
@@ -157,7 +158,7 @@ config: $(CONFIG_STAMP)
 UBOOT_CONFIG := socfpga_de0_nano_soc_defconfig
 CONFIG_OVERRIDE := $(COMPONENTS)/$(TARGET).config
 
-$(CONFIG_STAMP): $(UNTAR_STAMP)
+$(CONFIG_STAMP): $(UNTAR_STAMP) $(CONFIG_OVERRIDE)
 	make -C $(UBOOT_DIR) $(UBOOT_CONFIG)
 	cd $(UBOOT_DIR) && \
 		./scripts/kconfig/merge_config.sh \
@@ -169,7 +170,9 @@ $(CONFIG_STAMP): $(UNTAR_STAMP)
 .PHONY: generate-qts
 generate-qts: $(QTS_STAMP)
 
-$(QTS_STAMP): $(UNTAR_STAMP)
+HANDOFF_FILES := $(wildcard $(PROJECT_ROOT)/hw/hps_isw_handoff/*/*)
+
+$(QTS_STAMP): $(UNTAR_STAMP) $(HANDOFF_FILES)
 	python3 $(BSP_GENERATOR) -i $(PROJECT_ROOT)/hw/hps_isw_handoff/*/ -o $(UBOOT_DIR)/board/altera/cyclone5-socdk/qts
 	@touch $@
 #///////////
