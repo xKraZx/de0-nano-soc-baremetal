@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/include/soc_cv_av/alt_fpga_manager.h#1 $
+ * $Id: //acds/rel/20.1std/embedded/ip/hps/altera_hps/hwlib/include/soc_cv_av/alt_fpga_manager.h#1 $
  */
 
 #ifndef __ALT_FPGA_MGR_H__

@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/include/alt_dma.h#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/include/alt_dma.h#1 $
  */
 
 #ifndef __ALT_DMA_H__

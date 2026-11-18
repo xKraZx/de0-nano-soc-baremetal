@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_spi.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_spi.c#1 $
  */
 
 #include "alt_spi.h"
@@ -1697,10 +1697,6 @@ static ALT_STATUS_CODE alt_spi_master_transfer_helper(ALT_SPI_DEV_t * spi_dev,
 
     while (tx_len > 0 || rx_len > 0)
     {
-        if (status != ALT_E_SUCCESS)
-        {
-            break;
-        }
 
         /* Top up the TX FIFO with sending data */
 
@@ -2186,3 +2182,4 @@ ALT_STATUS_CODE alt_spi_slave_rx_transfer(ALT_SPI_DEV_t *spi_dev,
                                   buf_len,
                                   ALT_SPI_TMOD_RX);
 }
+

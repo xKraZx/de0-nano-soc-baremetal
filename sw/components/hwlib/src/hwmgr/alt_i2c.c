@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_i2c.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_i2c.c#1 $
  */
 
 #include "alt_i2c.h"
@@ -64,9 +64,6 @@
 #define ALT_I2C_SS_DEFAULT_SPKLEN   11
 /* Default spike suppression limit during fast speed */
 #define ALT_I2C_FS_DEFAULT_SPKLEN   4
-
-/* Diff between SCL LCNT and SCL HCNT */
-#define ALT_I2C_DIFF_LCNT_HCNT      70
 
 /* Reserved address from 0x00 to 0x07 */
 #define ALT_I2C_SLV_RESERVE_ADDR_S_1     0x00
@@ -570,7 +567,7 @@ ALT_STATUS_CODE alt_i2c_master_config_speed_get(ALT_I2C_DEV_t *i2c_dev,
         return ALT_E_BAD_ARG;
     }
 
-    scl_lcnt = (cfg->speed_mode == ALT_I2C_SPEED_STANDARD) ? cfg->ss_scl_lcnt : cfg->fs_scl_lcnt;
+    scl_lcnt = (cfg->speed_mode == ALT_I2C_SPEED_STANDARD) ? cfg->ss_scl_lcnt + 1 : cfg->fs_scl_lcnt + 1;
 
     if (scl_lcnt == 0)
     {
@@ -589,7 +586,7 @@ ALT_STATUS_CODE alt_i2c_master_config_speed_set(ALT_I2C_DEV_t *i2c_dev,
                                                 ALT_I2C_MASTER_CONFIG_t * cfg,
                                                 uint32_t speed_in_hz)    
 {
-    uint32_t scl_lcnt;
+    uint32_t scl_cnt;
 
     if (alt_i2c_checking(i2c_dev) == ALT_E_FALSE)
     {
@@ -613,14 +610,19 @@ ALT_STATUS_CODE alt_i2c_master_config_speed_set(ALT_I2C_DEV_t *i2c_dev,
         cfg->fs_spklen  = ALT_I2C_SS_DEFAULT_SPKLEN;
     }
 
-    /* <lcount> = <internal clock> / 2 * <speed, Hz> */
-    scl_lcnt = i2c_dev->clock_freq / (speed_in_hz << 1);
+    /* Given the desired speed, let low time and high time to be the same. */
+    /* Low time = <internal clock> / 2 * <speed, Hz> */
+    /* High time = <internal clock> / 2 * <speed, Hz> */
+    scl_cnt = i2c_dev->clock_freq / (speed_in_hz << 1);
 
-    cfg->ss_scl_lcnt = cfg->fs_scl_lcnt = scl_lcnt;
-    /* hcount = <lcount> + 70 */
-    cfg->ss_scl_hcnt = cfg->fs_scl_hcnt = scl_lcnt - ALT_I2C_DIFF_LCNT_HCNT;
+    /* Figure: Impact of SCL Rise Time and Fall Time on Generated SCL in c5/a10 TRM*/
+    /* Low time = LCNT + 1*/
+    /* LCNT = Low time - 1 */
+    cfg->ss_scl_lcnt = cfg->fs_scl_lcnt = scl_cnt - 1 ;
 
-    /* lcount = <internal clock> / 2 * <speed, Hz> */
+    /* High time = HCNT + IC_*_SPKLEN + 6 */
+    /* HCNT = High time - IC_*_SPKLEN - 6 */
+    cfg->ss_scl_hcnt = cfg->fs_scl_hcnt = scl_cnt - cfg->fs_spklen - 6;
 
     return ALT_E_SUCCESS;
 }

@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_generalpurpose_io.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_generalpurpose_io.c#1 $
  */
 
 #include    <stdint.h>
@@ -48,7 +48,7 @@
 #ifdef soc_a10
 #define ALT_GPIO2_SWPORTA_DDR_ADDR      ALT_GPIO_2_GPIO_SWPORTA_DDR_ADDR
 #define ALT_GPIO2_SWPORTA_DR_ADDR       ALT_GPIO_2_GPIO_SWPORTA_DR_ADDR
-#define ALT_GPIO2_EXT_PORTA_ADDR	ALT_GPIO_2_GPIO_EXT_PORTA_ADDR
+#define ALT_GPIO2_EXT_PORTA_ADDR        ALT_GPIO_2_GPIO_EXT_PORTA_ADDR
 #define ALT_GPIO2_INTTYPE_LEVEL_ADDR    ALT_GPIO_2_GPIO_INTTYPE_LEVEL_ADDR
 #define ALT_GPIO2_INT_POL_ADDR          ALT_GPIO_2_GPIO_INT_POL_ADDR
 #define ALT_GPIO2_DEBOUNCE_ADDR         ALT_GPIO_2_GPIO_DEBOUNCE_ADDR
@@ -58,6 +58,7 @@
 #define ALT_GPIO2_INTSTAT_ADDR          ALT_GPIO_2_GPIO_INTSTAT_ADDR
 #define ALT_GPIO2_ID_CODE_ADDR          ALT_GPIO_2_GPIO_ID_CODE_ADDR
 #define ALT_GPIO2_VER_ID_CODE_ADDR      ALT_GPIO_2_GPIO_VER_ID_CODE_ADDR
+#define ALT_GPIO2_PORTA_EOI_ADDR        ALT_GPIO_2_GPIO_PORTA_EOI_ADDR
 #endif
 
 /****************************************************************************************/
@@ -74,7 +75,7 @@
 
 
 /****************************************************************************************/
-/* alt_gpio_init() initializes the GPIO modules 										*/
+/* alt_gpio_init() initializes the GPIO modules                                         */
 /****************************************************************************************/
 
 ALT_STATUS_CODE alt_gpio_init(void)
@@ -97,7 +98,7 @@ ALT_STATUS_CODE alt_gpio_init(void)
 
 
 /****************************************************************************************/
-/* alt_gpio_uninit() uninitializes the GPIO modules			     				       	*/
+/* alt_gpio_uninit() uninitializes the GPIO modules                                            */
 /****************************************************************************************/
 
 ALT_STATUS_CODE alt_gpio_uninit(void)
@@ -546,9 +547,9 @@ ALT_STATUS_CODE alt_gpio_port_int_status_clear(ALT_GPIO_PORT_t gpio_pid,
     volatile uint32_t   *addr;
 
     if (clrmask & ~ALT_GPIO_BITMASK)      { return ALT_E_ERROR; }
-    if (gpio_pid == ALT_GPIO_PORTA)      { addr = ALT_GPIO0_INTSTAT_ADDR; }
-    else if (gpio_pid == ALT_GPIO_PORTB) { addr = ALT_GPIO1_INTSTAT_ADDR; }
-    else if (gpio_pid == ALT_GPIO_PORTC) { addr = ALT_GPIO2_INTSTAT_ADDR; }
+    if (gpio_pid == ALT_GPIO_PORTA)      { addr = ALT_GPIO0_PORTA_EOI_ADDR; }
+    else if (gpio_pid == ALT_GPIO_PORTB) { addr = ALT_GPIO1_PORTA_EOI_ADDR; }
+    else if (gpio_pid == ALT_GPIO_PORTC) { addr = ALT_GPIO2_PORTA_EOI_ADDR; }
     else { return ALT_E_BAD_ARG; }         /* argument error */
 
     alt_write_word(addr, clrmask);
@@ -600,11 +601,20 @@ ALT_STATUS_CODE alt_gpio_bit_config(ALT_GPIO_1BIT_t signal_num,
         ALT_GPIO_PIN_DATA_t data)
 {
     ALT_GPIO_PORT_t     pid;
-    uint32_t            mask;
-
+    uint32_t            mask, shift;
+    
     pid = alt_gpio_bit_to_pid(signal_num);
-    mask = 0x1 << alt_gpio_bit_to_port_pin(signal_num);
-    return alt_gpio_port_config(pid, mask, dir, type, pol, debounce, data);
+    shift = alt_gpio_bit_to_port_pin(signal_num);
+  
+    if ((pid != ALT_GPIO_PORT_UNKNOWN) && (shift <= ALT_GPIO_BIT_MAX))
+    { 
+        mask = 0x1 << shift;
+        return alt_gpio_port_config(pid, mask, dir, type, pol, debounce, data);
+    }
+    else
+    {
+        return ALT_E_ERROR;
+    }
 }
 
 
@@ -659,7 +669,7 @@ ALT_STATUS_CODE alt_gpio_group_config(ALT_GPIO_CONFIG_RECORD_t* config_array, ui
              * first index is the escape character - which isn't an error */
         else
         {
-            for (; (len-- > 0) && (config_array->signal_number != ALT_END_OF_GPIO_SIGNALS) && (config_array != NULL); config_array++)
+            for (; (len-- > 0) && (config_array->signal_number != ALT_END_OF_GPIO_SIGNALS) ; config_array++)
             {
                 ret = alt_gpio_bit_config(config_array->signal_number,
                         config_array->direction, config_array->type, config_array->polarity,

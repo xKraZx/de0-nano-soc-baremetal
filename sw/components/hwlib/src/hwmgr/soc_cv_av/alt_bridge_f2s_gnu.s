@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/soc_cv_av/alt_bridge_f2s_gnu.s#1 $
+ * $Id: //acds/rel/20.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/soc_cv_av/alt_bridge_f2s_gnu.s#1 $
  */
 
 .globl alt_bridge_init_f2s_helper

@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_dma.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_dma.c#1 $
  */
 
 #include <stdio.h>
@@ -297,14 +297,14 @@ __attribute__((weak)) ALT_STATUS_CODE alt_mmu_va_to_pa_coalesce_end(ALT_MMU_VA_T
  * If users are not using the cache (and not including alt_cache.c) this
  * function will resolve to a no-op. This is needed to decouple DMA from cache.
  * */
-__attribute__((weak)) ALT_STATUS_CODE alt_cache_system_clean(void * address, size_t length)
+__attribute__((weak)) ALT_STATUS_CODE alt_cache_system_clean(__attribute__((unused))void * address,__attribute__((unused))size_t length)
 {
     return ALT_E_SUCCESS;
 }
 
 ALT_STATUS_CODE alt_dma_init(const ALT_DMA_CFG_t * dma_cfg)
 {
-    int i;
+    unsigned int i;
 #if defined(soc_cv_av)
 
     /* Update the System Manager DMA configuration items */
@@ -518,7 +518,7 @@ ALT_STATUS_CODE alt_dma_init(const ALT_DMA_CFG_t * dma_cfg)
 
 ALT_STATUS_CODE alt_dma_uninit(void)
 {
-    int i;
+    unsigned int i;
     /* DMAKILL all channel and free all allocated channels. */
     for (i = 0; i < ARRAY_COUNT(g_dmaState.channel_info); ++i)
     {
@@ -579,7 +579,7 @@ ALT_STATUS_CODE alt_dma_channel_alloc(ALT_DMA_CHANNEL_t channel)
 ALT_STATUS_CODE alt_dma_channel_alloc_any(ALT_DMA_CHANNEL_t * allocated)
 {
     /* Sweep channel array for unallocated channel */
-    int i;
+    unsigned int i;
     for (i = 0; i < ARRAY_COUNT(g_dmaState.channel_info); ++i)
     {
         if (!(g_dmaState.channel_info[i].flag & ALT_DMA_CHANNEL_INFO_FLAG_ALLOCED))
@@ -1905,8 +1905,7 @@ ALT_STATUS_CODE alt_dma_zero_to_memory(ALT_DMA_CHANNEL_t channel,
     return alt_dma_channel_exec(channel, program);
 }
 
-static ALT_STATUS_CODE alt_dma_memory_to_register_segment(ALT_DMA_CHANNEL_t channel,
-                                                          ALT_DMA_PROGRAM_t * program,
+static ALT_STATUS_CODE alt_dma_memory_to_register_segment(ALT_DMA_PROGRAM_t * program,
                                                           uint32_t ccr_ss_ds_mask,
                                                           uintptr_t segsrcpa,
                                                           size_t count)
@@ -2214,8 +2213,7 @@ ALT_STATUS_CODE alt_dma_memory_to_register(ALT_DMA_CHANNEL_t channel,
 
             if (status == ALT_E_SUCCESS)
             {
-                status = alt_dma_memory_to_register_segment(channel,
-                                                            program,
+                status = alt_dma_memory_to_register_segment(program,
                                                             ccr_ss_ds_mask,
                                                             segpa,
                                                             segsize >> reg_width_bytes_log2);
@@ -2259,8 +2257,7 @@ ALT_STATUS_CODE alt_dma_memory_to_register(ALT_DMA_CHANNEL_t channel,
     return alt_dma_channel_exec(channel, program);
 }
 
-static ALT_STATUS_CODE alt_dma_register_to_memory_segment(ALT_DMA_CHANNEL_t channel,
-                                                          ALT_DMA_PROGRAM_t * program,
+static ALT_STATUS_CODE alt_dma_register_to_memory_segment(ALT_DMA_PROGRAM_t * program,
                                                           uint32_t ccr_ss_ds_mask,
                                                           uintptr_t segdstpa,
                                                           size_t count)
@@ -2574,8 +2571,7 @@ ALT_STATUS_CODE alt_dma_register_to_memory(ALT_DMA_CHANNEL_t channel,
 
             if (status == ALT_E_SUCCESS)
             {
-                status = alt_dma_register_to_memory_segment(channel,
-                                                            program,
+                status = alt_dma_register_to_memory_segment(program,
                                                             ccr_ss_ds_mask,
                                                             segpa,
                                                             segsize >> reg_width_bytes_log2);
@@ -2786,7 +2782,7 @@ static ALT_STATUS_CODE alt_dma_memory_to_i2c_common_segment(ALT_DMA_PROGRAM_t * 
         while (burst_count > 0)
         {
             uint32_t loopcount = ALT_MIN(burst_count, 256);
-            int i;
+            unsigned int i;
 
             if (status != ALT_E_SUCCESS)
             {
@@ -3197,7 +3193,7 @@ static ALT_STATUS_CODE alt_dma_i2c_to_memory_common_segment(ALT_DMA_PROGRAM_t * 
         while (burst_count > 0)
         {
             uint32_t loopcount = ALT_MIN(burst_count, 256);
-            int i;
+            unsigned int i;
 
             if (status != ALT_E_SUCCESS)
             {
@@ -5758,9 +5754,9 @@ static bool alt_dma_is_init(void)
 #endif
 }
 
-ALT_STATUS_CODE alt_dma_ecc_start(void * block, size_t size)
+ALT_STATUS_CODE alt_dma_ecc_start(void)
 {
-    int i;
+    unsigned int i;
 
     if (alt_dma_is_init() == false)
     {
@@ -5785,11 +5781,6 @@ ALT_STATUS_CODE alt_dma_ecc_start(void * block, size_t size)
     }
 
 #if defined(soc_cv_av)
-
-    if ((uintptr_t)block & (sizeof(uint64_t) - 1))
-    {
-        return ALT_E_ERROR;
-    }
 
     /* Enable ECC for DMA RAM */
 

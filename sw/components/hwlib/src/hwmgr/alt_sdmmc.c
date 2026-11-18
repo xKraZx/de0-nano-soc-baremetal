@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_sdmmc.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_sdmmc.c#1 $
  */
 
 #include "alt_sdmmc.h"
@@ -1088,7 +1088,11 @@ uint32_t alt_sdmmc_card_speed_get(void)
     return speed_bps;
 }
 
+#ifdef soc_cv_av
 ALT_STATUS_CODE alt_sdmmc_card_speed_set(ALT_SDMMC_CARD_INFO_t * card_info, uint32_t xfer_speed)
+#else
+ALT_STATUS_CODE alt_sdmmc_card_speed_set(__attribute__((unused))ALT_SDMMC_CARD_INFO_t * card_info, uint32_t xfer_speed)
+#endif
 {
     uint32_t        clk_div = clock_freq / (4 * 2 * xfer_speed);
     ALT_STATUS_CODE status = ALT_E_SUCCESS;
@@ -1570,7 +1574,7 @@ ALT_STATUS_CODE alt_sdmmc_read_long_response(ALT_SDMMC_RESPONSE_t *response)
 */
 ALT_STATUS_CODE alt_sdmmc_fifo_read(void *dest, const size_t size)
 {
-    int counter;
+    uint32_t counter;
     uint32_t * dest_ptr = dest;
     for (counter = 0; counter < size / 4; counter++)
     {
@@ -1597,7 +1601,7 @@ ALT_STATUS_CODE alt_sdmmc_fifo_read(void *dest, const size_t size)
 */
 ALT_STATUS_CODE alt_sdmmc_fifo_write(const void *src, const size_t size)
 {
-    int counter;
+    uint32_t counter;
     const uint32_t * src_ptr = src;
     for (counter = 0; counter < size / 4; counter++)
     {
@@ -1953,10 +1957,6 @@ static ALT_STATUS_CODE alt_sdmmc_error_status_detect(void)
                     | ALT_SDMMC_INT_STATUS_EBE);
 
     int_status = alt_sdmmc_int_status_get();
-    if (status != ALT_E_SUCCESS)
-    {
-        return status;
-    }
     
     /*  Checking on errors*/
     if (int_status & err)
@@ -2302,10 +2302,6 @@ static ALT_STATUS_CODE alt_sdmmc_card_scr_get(uint64_t* scr_reg)
                             ALT_SDMMC_DMA_PBL_1, false);
         /* Enable all dma interrupt status*/
         alt_sdmmc_dma_int_enable(ALT_SDMMC_DMA_INT_STATUS_ALL);
-    }
-    if (status != ALT_E_SUCCESS)
-    {
-        return status;
     }
 
     /*  Activate ACMD commands*/
@@ -3321,10 +3317,6 @@ static ALT_STATUS_CODE alt_sdmmc_transfer(ALT_SDMMC_CARD_INFO_t * card_info,
         /* Enable all dma interrupt status*/
         alt_sdmmc_dma_int_enable(ALT_SDMMC_DMA_INT_STATUS_ALL);
     }
-    if (status != ALT_E_SUCCESS)
-    {
-        return status;
-    }
 
 #ifdef LOGGER
     dprintf("\nstart_addr = %d\n", (int)start_addr);
@@ -3392,7 +3384,7 @@ static ALT_STATUS_CODE alt_sdmmc_card_switch_function(uint32_t function_arg, uin
     ALT_STATUS_CODE status = ALT_E_SUCCESS;
 #ifdef LOGGER
     uint32_t response = 0;
-    int i;
+    uint32_t i;
 #endif
 
     uint16_t prev_blk_size = 0;
@@ -3433,10 +3425,6 @@ static ALT_STATUS_CODE alt_sdmmc_card_switch_function(uint32_t function_arg, uin
                             ALT_SDMMC_DMA_PBL_1, false);
         /* Enable all dma interrupt status*/
         alt_sdmmc_dma_int_enable(ALT_SDMMC_DMA_INT_STATUS_ALL);
-    }
-    if (status != ALT_E_SUCCESS)
-    {
-        return status;
     }
 
     /* Send transfer command*/
@@ -3487,7 +3475,7 @@ static ALT_STATUS_CODE alt_sdmmc_card_switch_function(uint32_t function_arg, uin
     return status;
 }
 
-__attribute__((weak)) ALT_STATUS_CODE alt_cache_system_purge(void * address, size_t length)
+__attribute__((weak)) ALT_STATUS_CODE alt_cache_system_purge(__attribute__((unused))void * address,__attribute__((unused)) size_t length)
 {
     return ALT_E_SUCCESS;
 }

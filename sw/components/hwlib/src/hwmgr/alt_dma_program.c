@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_dma_program.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_dma_program.c#1 $
  */
 
 #include "alt_dma_program.h"
@@ -93,6 +93,8 @@ ALT_STATUS_CODE alt_dma_program_init(ALT_DMA_PROGRAM_t * pgm)
 
 ALT_STATUS_CODE alt_dma_program_uninit(ALT_DMA_PROGRAM_t * pgm)
 {
+    /* doing nothing for now */
+    (void)pgm;
     return ALT_E_SUCCESS;
 }
 

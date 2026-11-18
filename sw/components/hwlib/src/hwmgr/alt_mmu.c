@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_mmu.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_mmu.c#1 $
  */
 
 #include "alt_mmu.h"
@@ -353,12 +353,16 @@ ALT_STATUS_CODE alt_mmu_ttb1_desc_set(uint32_t* ttb1,
             {
                 return ALT_E_BAD_ARG;
             }
-            break;
         }
         else
         {
-            /* Section, fall through. */
+            /* Section, Fault, or Page Table: check for 1 MiB alignment */
+            if ((uintptr_t)va & (ALT_MMU_SECTION_SIZE - 1))
+           {
+                return ALT_E_BAD_ARG;
+           }
         }
+        break;
     case ALT_MMU_TTB1_TYPE_SET(0x0): /* Fault */
     case ALT_MMU_TTB1_TYPE_SET(0x1): /* Page Table */
         /* Section, Fault, or Page Table: check for 1 MiB alignment */
@@ -574,7 +578,7 @@ ALT_STATUS_CODE alt_mmu_DACR_set(const ALT_MMU_DAP_t domain_ap[],
                                  const size_t num_elem)
 {
     uint32_t dacr = 0;
-    int i;
+    uint32_t i;
 
     if (num_elem > 16)
     {
@@ -688,7 +692,7 @@ static size_t alt_mmu_va_space_storage_required_internal(const ALT_MMU_MEM_REGIO
                                                          char * vregion)
 {
     size_t reqsize;
-    int i;
+    uint32_t i;
     for (i = 0; i < ALT_MMU_TTB1_SECTION_COUNT; ++i)
     {
         vregion[i] = ALT_VREGION_1MIB;
@@ -1049,7 +1053,7 @@ ALT_STATUS_CODE alt_mmu_va_space_create(uint32_t** ttb1,
         uintptr_t va   = (uintptr_t)mem_regions[i].va;
         uintptr_t pa   = (uintptr_t)mem_regions[i].pa;
         uint32_t  size = mem_regions[i].size;
-        int j;
+        uint32_t j;
 
         /* Determine the va/pa relative alignment: 4 KiB, 64 KiB, 1 MiB, 16 MiB */
 
@@ -1061,7 +1065,7 @@ ALT_STATUS_CODE alt_mmu_va_space_create(uint32_t** ttb1,
         };
 
         /* Relative alignment of [va] and [pa]. */
-        int relalign = ALT_MMU_SMALL_PAGE_SIZE;
+        uint32_t relalign = ALT_MMU_SMALL_PAGE_SIZE;
 
         for (j = 0; j < ARRAY_COUNT(alignopt); ++j)
         {

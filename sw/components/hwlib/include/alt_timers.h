@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/include/alt_timers.h#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/include/alt_timers.h#1 $
  */
 
 /*! \file
@@ -430,6 +430,19 @@ uint32_t alt_gpt_time_get(ALT_GPT_TIMER_t tmr_id);
 /****************************************************************************************/
 
 uint32_t alt_gpt_delay_ns(ALT_GPT_TIMER_t tmr_id, uint32_t start_counter, uint32_t nanoseconds);
+
+/****************************************************************************************/
+/*!
+ * Delays the processor until the specified number of nanoseconds has passed.
+ * alt_gpt_cpu_gblt_delay_ns() is similar to alt_gpt_delay_ns().It uses ALT_GPT_CPU_GLOBAL_TMR
+ * to do the timing.
+ *
+ * \param       nanoseconds
+ *              The amount of time that should pass.
+ */
+/****************************************************************************************/
+
+uint32_t alt_gpt_cpu_gblt_delay_ns(uint64_t nanoseconds);
 
 /******************************************************************************/
 /*!

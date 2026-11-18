@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/soc_cv_av/alt_bridge_manager.c#1 $
+ * $Id: //acds/rel/20.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/soc_cv_av/alt_bridge_manager.c#1 $
  */
 
 #include <stddef.h>
@@ -43,7 +43,7 @@
 #include "socal/socal.h"
 #include "socal/alt_rstmgr.h"
 #include "socal/alt_sdr.h"
-#include "safeclib/safe_lib.h"
+#include "alt_safec.h"
 
 #include <stdio.h>
 

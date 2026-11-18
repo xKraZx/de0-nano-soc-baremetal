@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_interrupt.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_interrupt.c#1 $
  */
 
 #include <stdio.h>
@@ -46,6 +46,7 @@
 #else
   #define dprintf null_printf
 #endif
+
 
 /* Interrupt attribute(s) flags */
 
@@ -331,11 +332,12 @@ ALT_STATUS_CODE alt_int_global_disable_all()
     return ALT_E_SUCCESS;
 }
 
-ALT_STATUS_CODE alt_int_dist_secure_enable(ALT_INT_INTERRUPT_t int_id)
+ALT_STATUS_CODE alt_int_dist_secure_enable(ALT_INT_INTERRUPT_t _int_id)
 {
     /* See GIC 1.0, section 4.3.4. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         return ALT_E_BAD_ARG;
     }
@@ -354,9 +356,10 @@ ALT_STATUS_CODE alt_int_dist_secure_enable(ALT_INT_INTERRUPT_t int_id)
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_secure_disable(ALT_INT_INTERRUPT_t int_id)
+ALT_STATUS_CODE alt_int_dist_secure_disable(ALT_INT_INTERRUPT_t _int_id)
 {
     /* See GIC 1.0, section 4.3.4. */
+    uint32_t int_id = _int_id;
 
     if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
@@ -377,11 +380,12 @@ ALT_STATUS_CODE alt_int_dist_secure_disable(ALT_INT_INTERRUPT_t int_id)
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_is_secure(ALT_INT_INTERRUPT_t int_id)
+ALT_STATUS_CODE alt_int_dist_is_secure(ALT_INT_INTERRUPT_t _int_id)
 {
     /* See GIC 1.0, section 4.3.4. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         /* Because interrupts are by default after reset secure, return the
          / default security state. */
@@ -411,11 +415,12 @@ ALT_STATUS_CODE alt_int_dist_is_secure(ALT_INT_INTERRUPT_t int_id)
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_enable(ALT_INT_INTERRUPT_t int_id)
+ALT_STATUS_CODE alt_int_dist_enable(ALT_INT_INTERRUPT_t _int_id)
 {
     /* See GIC 1.0, section 4.3.5. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         return ALT_E_BAD_ARG;
     }
@@ -434,9 +439,10 @@ ALT_STATUS_CODE alt_int_dist_enable(ALT_INT_INTERRUPT_t int_id)
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_disable(ALT_INT_INTERRUPT_t int_id)
+ALT_STATUS_CODE alt_int_dist_disable(ALT_INT_INTERRUPT_t _int_id)
 {
     /* See GIC 1.0, section 4.3.6. */
+    uint32_t int_id = _int_id;
 
     if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
@@ -457,11 +463,12 @@ ALT_STATUS_CODE alt_int_dist_disable(ALT_INT_INTERRUPT_t int_id)
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_is_enabled(ALT_INT_INTERRUPT_t int_id)
+ALT_STATUS_CODE alt_int_dist_is_enabled(ALT_INT_INTERRUPT_t _int_id)
 {
     /* See GIC 1.0, section 4.3.5. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         /* Interrupts on the GIC is disabled by default, so report disabled. */
         return ALT_E_BAD_ARG;
@@ -489,11 +496,12 @@ ALT_STATUS_CODE alt_int_dist_is_enabled(ALT_INT_INTERRUPT_t int_id)
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_pending_set(ALT_INT_INTERRUPT_t int_id)
+ALT_STATUS_CODE alt_int_dist_pending_set(ALT_INT_INTERRUPT_t _int_id)
 {
     /* See GIC 1.0, section 4.3.7. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         return ALT_E_BAD_ARG;
     }
@@ -516,11 +524,12 @@ ALT_STATUS_CODE alt_int_dist_pending_set(ALT_INT_INTERRUPT_t int_id)
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_pending_clear(ALT_INT_INTERRUPT_t int_id)
+ALT_STATUS_CODE alt_int_dist_pending_clear(ALT_INT_INTERRUPT_t _int_id)
 {
     /* See GIC 1.0, section 4.3.8. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         return ALT_E_BAD_ARG;
     }
@@ -543,11 +552,12 @@ ALT_STATUS_CODE alt_int_dist_pending_clear(ALT_INT_INTERRUPT_t int_id)
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_is_pending(ALT_INT_INTERRUPT_t int_id)
+ALT_STATUS_CODE alt_int_dist_is_pending(ALT_INT_INTERRUPT_t _int_id)
 {
     /* See GIC 1.0, section 4.3.7. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         /* Interrupts on the GIC is not pending by default, so report false. */
         return ALT_E_BAD_ARG;
@@ -575,11 +585,12 @@ ALT_STATUS_CODE alt_int_dist_is_pending(ALT_INT_INTERRUPT_t int_id)
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_is_active(ALT_INT_INTERRUPT_t int_id)
+ALT_STATUS_CODE alt_int_dist_is_active(ALT_INT_INTERRUPT_t _int_id)
 {
     /* See GIC 1.0, section 4.3.9. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         /* Interrupts on the GIC is not active by default, so report false. */
         return ALT_E_BAD_ARG;
@@ -607,12 +618,13 @@ ALT_STATUS_CODE alt_int_dist_is_active(ALT_INT_INTERRUPT_t int_id)
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_priority_get(ALT_INT_INTERRUPT_t int_id,
+ALT_STATUS_CODE alt_int_dist_priority_get(ALT_INT_INTERRUPT_t _int_id,
                                           uint32_t * priority)
 {
     /* See GIC 1.0, section 4.3.10. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         /* Interrupts on the GIC have a default priority of 0. */
         return ALT_E_BAD_ARG;
@@ -634,12 +646,13 @@ ALT_STATUS_CODE alt_int_dist_priority_get(ALT_INT_INTERRUPT_t int_id,
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_priority_set(ALT_INT_INTERRUPT_t int_id, 
+ALT_STATUS_CODE alt_int_dist_priority_set(ALT_INT_INTERRUPT_t _int_id,
                                           uint32_t priority)
 {
     /* See GIC 1.0, section 4.3.10. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         return ALT_E_BAD_ARG;
     }
@@ -661,12 +674,13 @@ ALT_STATUS_CODE alt_int_dist_priority_set(ALT_INT_INTERRUPT_t int_id,
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_target_get(ALT_INT_INTERRUPT_t int_id,
+ALT_STATUS_CODE alt_int_dist_target_get(ALT_INT_INTERRUPT_t _int_id,
                                         alt_int_cpu_target_t * target)
 {
     /* See GIC 1.0, section 4.3.11. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         return ALT_E_BAD_ARG;
     }
@@ -686,12 +700,13 @@ ALT_STATUS_CODE alt_int_dist_target_get(ALT_INT_INTERRUPT_t int_id,
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_target_set(ALT_INT_INTERRUPT_t int_id,
+ALT_STATUS_CODE alt_int_dist_target_set(ALT_INT_INTERRUPT_t _int_id,
                                         alt_int_cpu_target_t target)
 {
     /* See GIC 1.0, section 4.3.11. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         return ALT_E_BAD_ARG;
     }
@@ -699,9 +714,9 @@ ALT_STATUS_CODE alt_int_dist_target_set(ALT_INT_INTERRUPT_t int_id,
     {
         return ALT_E_BAD_ARG;
     }
-    else if (target >= (1 << alt_int_count_cpu))
+    else if (target >= ((uint32_t)1 << alt_int_count_cpu))
     {
-        if (target == (1 << get_current_cpu_num()))
+        if (target == ((uint32_t)1 << get_current_cpu_num()))
         {
             return ALT_E_SUCCESS;
         }
@@ -721,12 +736,13 @@ ALT_STATUS_CODE alt_int_dist_target_set(ALT_INT_INTERRUPT_t int_id,
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_trigger_get(ALT_INT_INTERRUPT_t int_id,
+ALT_STATUS_CODE alt_int_dist_trigger_get(ALT_INT_INTERRUPT_t _int_id,
                                          ALT_INT_TRIGGER_t * trigger)
 {
     /* See GIC 1.0, section 4.3.12. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         return ALT_E_BAD_ARG;
     }
@@ -760,12 +776,13 @@ ALT_STATUS_CODE alt_int_dist_trigger_get(ALT_INT_INTERRUPT_t int_id,
     }
 }
 
-ALT_STATUS_CODE alt_int_dist_trigger_set(ALT_INT_INTERRUPT_t int_id,
+ALT_STATUS_CODE alt_int_dist_trigger_set(ALT_INT_INTERRUPT_t _int_id,
                                          ALT_INT_TRIGGER_t trigger_type)
 {
     /* See GIC 1.0, section 4.3.12. */
+    uint32_t int_id = _int_id;
 
-    if ((uint32_t)int_id >= ALT_INT_PROVISION_INT_COUNT)
+    if (int_id >= ALT_INT_PROVISION_INT_COUNT)
     {
         return ALT_E_BAD_ARG;
     }
@@ -834,18 +851,19 @@ ALT_STATUS_CODE alt_int_dist_trigger_set(ALT_INT_INTERRUPT_t int_id,
     }
 }
 
-ALT_STATUS_CODE alt_int_sgi_trigger(ALT_INT_INTERRUPT_t int_id,
+ALT_STATUS_CODE alt_int_sgi_trigger(ALT_INT_INTERRUPT_t _int_id,
                                     ALT_INT_SGI_TARGET_t target_filter,
                                     alt_int_cpu_target_t target_list,
                                     bool secure_only)
 {
     /* See GIC 1.0, section 4.3.13. */
+    uint32_t int_id = _int_id;
 
-    if (target_list >= (1 << alt_int_count_cpu))
+    if (target_list >= ((uint32_t)1 << alt_int_count_cpu))
     {
         return ALT_E_BAD_ARG;
     }
-    else if ((uint32_t)int_id < 16)
+    else if (int_id < 16)
     {
         uint32_t filterbits;
         uint32_t sattmask = 0;
@@ -907,7 +925,7 @@ ALT_STATUS_CODE alt_int_cpu_init()
 
 #if ALT_INT_PROVISION_VECTOR_SUPPORT
 
-    /* Set the vector interrupt table (VBAR) to use __cs3_interrupt_vector and
+    /* Set the vector interrupt table (VBAR) to use __intc_interrupt_vector and
      / set SCTLR.V to always be 0. */
 
     /* For SCTLR.V information, See ARMv7, section B4.1.130.
@@ -925,8 +943,8 @@ ALT_STATUS_CODE alt_int_cpu_init()
     uint32_t vector_table = (uint32_t)&alt_interrupt_vector;
     __asm("MCR p15, 0, vector_table, c12, c0, 0");
 #else
-    extern char __cs3_interrupt_vector;
-    uint32_t vector_table = (uint32_t)&__cs3_interrupt_vector;
+    extern char __intc_interrupt_vector;
+    uint32_t vector_table = (uint32_t)&__intc_interrupt_vector;
     __asm("MCR p15, 0, %0,           c12, c0, 0" : : "r" (vector_table));
 #endif
     }
@@ -1168,11 +1186,13 @@ ALT_STATUS_CODE alt_int_cpu_binary_point_set_ns(uint32_t binary_point)
     }
 }
 
-ALT_STATUS_CODE alt_int_isr_register(ALT_INT_INTERRUPT_t int_id,
+ALT_STATUS_CODE alt_int_isr_register(ALT_INT_INTERRUPT_t _int_id,
                                      alt_int_callback_t callback,
                                      void * context)
 {
-    if ((uint32_t)int_id < ALT_INT_PROVISION_INT_COUNT)
+    uint32_t int_id = _int_id;
+
+    if (int_id < ALT_INT_PROVISION_INT_COUNT)
     {
         alt_int_dispatch[int_id].callback = callback;
         alt_int_dispatch[int_id].context  = context;
@@ -1185,9 +1205,10 @@ ALT_STATUS_CODE alt_int_isr_register(ALT_INT_INTERRUPT_t int_id,
     }
 }
 
-ALT_STATUS_CODE alt_int_isr_unregister(ALT_INT_INTERRUPT_t int_id)
+ALT_STATUS_CODE alt_int_isr_unregister(ALT_INT_INTERRUPT_t _int_id)
 {
-    if ((uint32_t)int_id < ALT_INT_PROVISION_INT_COUNT)
+    uint32_t int_id = _int_id;
+    if (int_id < ALT_INT_PROVISION_INT_COUNT)
     {
         alt_int_dispatch[int_id].callback = 0;
         alt_int_dispatch[int_id].context  = 0;
@@ -1222,7 +1243,21 @@ void __attribute__ ((interrupt)) alt_int_handler_irq(void)
 #elif defined(__ARMCC_VERSION)
 void __irq alt_int_handler_irq(void)
 #else
-void __attribute__ ((interrupt)) __cs3_isr_irq(void)
+
+__asm__(".section .vectors, \"ax\";"
+".global __intc_interrupt_vector;"
+"__intc_interrupt_vector:"
+        "b _socfpga_main; "
+        "b __intc_isr_irq; "
+        "b __intc_isr_irq; "
+        "b __intc_isr_irq; "
+        "b __intc_isr_irq; "
+        "b __intc_isr_irq; "
+        "b __intc_isr_irq; "
+        "b __intc_isr_irq; "
+);
+
+void __attribute__ ((interrupt)) __intc_isr_irq(void)
 #endif
 
 #else /* #if ALT_INT_PROVISION_VECTOR_SUPPORT */

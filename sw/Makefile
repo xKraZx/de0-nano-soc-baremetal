@@ -29,8 +29,7 @@ RE 					:= $(CROSS_COMPILE)readelf
 INCLUDES := \
     -I$(HWLIB_DIR)/include \
     -I$(HWLIB_DIR)/include/soc_cv_av \
-    -I$(HWLIB_DIR)/include/soc_cv_av/socal \
-	-I$(HWLIB_DIR)/include/safeclib
+    -I$(HWLIB_DIR)/include/soc_cv_av/socal
 
 SRC_INCLUDES := $(shell find $(SRC_DIR) -type d)
 SRC_INCLUDES := $(addprefix -I,$(SRC_INCLUDES))
@@ -59,10 +58,8 @@ CXXFLAGS			:= $(INCLUDES) \
 
 LIBS := $(COMPONENTS)/libs
 
-HWLIB_SRC := $(wildcard $(HWLIB_DIR)/src/safeclib/*.c) \
-			$(HWLIB_DIR)/src/utils/alt_p2uart.c \
+HWLIB_SRC := $(HWLIB_DIR)/src/utils/alt_p2uart.c \
 			$(HWLIB_DIR)/src/utils/alt_printf.c \
-			$(HWLIB_DIR)/src/utils/alt_base.c \
 			$(wildcard $(HWLIB_DIR)/src/soc_cv_av/*.c) \
 			$(wildcard $(HWLIB_DIR)/src/hwmgr/*.c) \
 			$(wildcard $(HWLIB_DIR)/src/hwmgr/soc_cv_av/*.c) \
@@ -70,6 +67,7 @@ HWLIB_SRC := $(wildcard $(HWLIB_DIR)/src/safeclib/*.c) \
 
 SRC := $(HWLIB_SRC)\
 		$(shell find $(SRC_DIR) -type f -name '*.cpp') \
+		$(shell find $(SRC_DIR) -type f -name '*.s') \
 		./main.cpp
 
 OBJS := $(SRC)

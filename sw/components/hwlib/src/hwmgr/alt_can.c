@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_can.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_can.c#1 $
  */
 
 /* Only include this code for Cyclone V / Arria V */
@@ -454,6 +454,7 @@ ALT_STATUS_CODE alt_can_rate_to_bittime(ALT_CAN_DEV_t *can_dev, uint32_t bitrate
     uint32_t spt_error = 1000;
     uint32_t spt = 0;
     uint32_t sampl_pt;
+    ALT_STATUS_CODE status = ALT_E_SUCCESS;
 
 #ifdef LOGGING
     printf("alt_can_bittiming_set\n");
@@ -463,7 +464,11 @@ ALT_STATUS_CODE alt_can_rate_to_bittime(ALT_CAN_DEV_t *can_dev, uint32_t bitrate
         return ALT_E_BAD_ARG;
     }
 
-    alt_clk_freq_get(clk, &clock_freq);
+    status = alt_clk_freq_get(clk, &clock_freq);
+    if (status != ALT_E_SUCCESS)
+    {
+        return status;
+    }
 
     if (bitrate > 800000)
         sampl_pt = 750;
@@ -492,7 +497,7 @@ ALT_STATUS_CODE alt_can_rate_to_bittime(ALT_CAN_DEV_t *can_dev, uint32_t bitrate
         /*Tseg brp biterror */
         if (error < 0)
             error = -error;
-        if (error > best_error)
+        if ((uint32_t)error > best_error)
             continue;
         
         best_error = error;
@@ -517,7 +522,7 @@ ALT_STATUS_CODE alt_can_rate_to_bittime(ALT_CAN_DEV_t *can_dev, uint32_t bitrate
             error = sampl_pt - spt;
             if (error < 0)
                 error = -error;
-            if (error > spt_error)
+            if ((uint32_t)error > spt_error)
                 continue;
             spt_error = error;
             
@@ -534,7 +539,7 @@ ALT_STATUS_CODE alt_can_rate_to_bittime(ALT_CAN_DEV_t *can_dev, uint32_t bitrate
     bittime->brpe = ((bittime->brp - 1) >> 6) & ALT_CAN_BITTIMMING_BRPE_MSK;
     bittime->brp = (bittime->brp - 1) & ALT_CAN_BITTIMMING_BRP_MSK;
     
-    return ALT_E_SUCCESS;
+    return status;
 
 }
 
@@ -559,10 +564,10 @@ ALT_STATUS_CODE alt_can_test_mode_enable(ALT_CAN_DEV_t *can_dev, ALT_CAN_TEST_TY
 
     silent = ((type == ALT_CAN_TEST_SILENT || type == ALT_CAN_TEST_MIXED) 
                                                     ? ALT_CAN_PROTO_CTR_SILENT_E_SILENT
-                                                    : ALT_CAN_PROTO_CTR_SILENT_E_SILENT);
+                                                    : ALT_CAN_PROTO_CTR_SILENT_E_NORMAL);
     lback = ((type == ALT_CAN_TEST_LOOP_BACK || type == ALT_CAN_TEST_MIXED) 
                                                     ? ALT_CAN_PROTO_CTR_LBACK_E_END
-                                                    : ALT_CAN_PROTO_CTR_LBACK_E_END);
+                                                    : ALT_CAN_PROTO_CTR_LBACK_E_DISD);
 
     alt_write_word(ALT_CAN_PROTO_CTR_ADDR(ALT_CAN_PROTO_BASE(can_dev->location)),
                     ALT_CAN_PROTO_CTR_SILENT_SET(silent)
@@ -806,8 +811,8 @@ ALT_STATUS_CODE alt_can_if_data_set(ALT_CAN_DEV_t * can_dev, ALT_CAN_INTERFACE_t
         return ALT_E_BAD_ARG;
     }
 
-    alt_write_word(ALT_CAN_MSGIF_IFDB_ADDR(ALT_CAN_MSGIF_BASE(can_dev->location), ALT_CAN_INTERFACE_WRITE), dataB);
-    alt_write_word(ALT_CAN_MSGIF_IFDA_ADDR(ALT_CAN_MSGIF_BASE(can_dev->location), ALT_CAN_INTERFACE_WRITE), dataA);
+    alt_write_word(ALT_CAN_MSGIF_IFDB_ADDR(ALT_CAN_MSGIF_BASE(can_dev->location), if_index), dataB);
+    alt_write_word(ALT_CAN_MSGIF_IFDA_ADDR(ALT_CAN_MSGIF_BASE(can_dev->location), if_index), dataA);
     return ALT_E_SUCCESS;
 }
 
@@ -825,8 +830,8 @@ ALT_STATUS_CODE alt_can_if_data_get(ALT_CAN_DEV_t * can_dev, ALT_CAN_INTERFACE_t
         return ALT_E_BAD_ARG;
     }
 
-    *dataA = alt_read_word(ALT_CAN_MSGIF_IFDA_ADDR(ALT_CAN_MSGIF_BASE(can_dev->location), ALT_CAN_INTERFACE_READ)); /*  no, its normal packet with data*/
-    *dataB = alt_read_word(ALT_CAN_MSGIF_IFDB_ADDR(ALT_CAN_MSGIF_BASE(can_dev->location), ALT_CAN_INTERFACE_READ));
+    *dataA = alt_read_word(ALT_CAN_MSGIF_IFDA_ADDR(ALT_CAN_MSGIF_BASE(can_dev->location), if_index)); /*  no, its normal packet with data*/
+    *dataB = alt_read_word(ALT_CAN_MSGIF_IFDB_ADDR(ALT_CAN_MSGIF_BASE(can_dev->location), if_index));
     return ALT_E_SUCCESS;
 }
 
@@ -974,8 +979,8 @@ static ALT_STATUS_CODE alt_can_message_recv_setup(ALT_CAN_DEV_t *can_dev,
                                                   ALT_CAN_MSG_IFMCTR_t *ctrl)
 {
 
-    ALT_CAN_MSG_ARB_t 		arb_param = {0};
-    ALT_CAN_MSG_PARAM_t 	cmd_params = {0};
+    ALT_CAN_MSG_ARB_t         arb_param = {0};
+    ALT_CAN_MSG_PARAM_t     cmd_params = {0};
     ALT_CAN_MSG_MSK_t       msk_param = {0};
 
     ALT_CAN_MAILBOX_PARAM_t * mailbox;      /* Instantitate Mailbox Param */
@@ -993,7 +998,7 @@ static ALT_STATUS_CODE alt_can_message_recv_setup(ALT_CAN_DEV_t *can_dev,
     msk_param.direction = true;     /* Use Message Direction Bit for Acceptance Filtering */
     msk_param.extended = true;      /* Use Extended Identifier bits for Acceptance Filtering */
 
-	status = alt_can_if_mask_set(can_dev, if_index, &msk_param);
+    status = alt_can_if_mask_set(can_dev, if_index, &msk_param);
     if(status != ALT_E_SUCCESS)
     {
         return status;
@@ -1430,10 +1435,10 @@ ALT_STATUS_CODE alt_can_mailbox_init(ALT_CAN_DEV_t *can_dev,
     /*If init mailbox for read, setup this mailbox for read */
     if (transfer_mode == ALT_CAN_TMOD_RX)
     {
-        	ctrl.rx_int = true;
-        	ctrl.accept_mask = true;
+            ctrl.rx_int = true;
+            ctrl.accept_mask = true;
 
-		 if (fifo_mode == ALT_CAN_FIFO_MODE_SINGLE_MSG
+         if (fifo_mode == ALT_CAN_FIFO_MODE_SINGLE_MSG
          || fifo_mode == ALT_CAN_FIFO_MODE_BUFFER_LAST)
         {
             ctrl.block_end = true;
@@ -1578,7 +1583,7 @@ ALT_STATUS_CODE alt_can_frame_read(ALT_CAN_DEV_t *can_dev,
 
     uint32_t dataA = 0;
     uint32_t dataB = 0;
-    int i;
+    uint32_t i;
 
 
     if ((msg_obj_num < 1) || (msg_obj_num > ALT_CAN_MAILBOXES_COUNT))
@@ -1658,7 +1663,7 @@ ALT_STATUS_CODE alt_can_frame_write(ALT_CAN_DEV_t *can_dev,
     uint32_t dataB = 0;
     uint32_t int_status;
     uint32_t timeout;
-    int i;
+    uint32_t i;
 
 #ifdef LOGGING
     printf("alt_can_frame_write\n");
@@ -1744,7 +1749,7 @@ ALT_STATUS_CODE alt_can_data_read(ALT_CAN_DEV_t *can_dev,
     uint32_t dataA = 0;
     uint32_t dataB = 0;
     ALT_CAN_MAILBOX_PARAM_t * mailbox;
-    int i;
+    uint32_t i;
 
 #ifdef LOGGING
     printf("alt_can_data_read\n");
@@ -1843,7 +1848,7 @@ ALT_STATUS_CODE alt_can_data_write(ALT_CAN_DEV_t *can_dev,
 
     uint32_t frame_size;
     uint32_t dataA, dataB;
-    int i;
+    uint32_t i;
 
 #ifdef LOGGING
     printf("alt_can_data_write\n");

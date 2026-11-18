@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_nand.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_nand.c#1 $
  */
 
 #include "hwlib.h"
@@ -45,7 +45,13 @@
 #include <stdbool.h>
 #include <string.h>
 #include <stdio.h>
+#include <alt_printf.h>
 
+#ifdef DEBUG_NAND
+  #define dprintf printf
+#else
+  #define dprintf null_printf
+#endif
 
 typedef uint32_t (*nand_interrupt_handler_t)(uint32_t interrupt_status_register, uint32_t interrupt_status_mask );
 
@@ -228,6 +234,7 @@ FLASH_CHARACTERIZATION_t memory =
     /* spare_area_skip_bytes        */  ALT_NAND_SPARE_SKIP,
     /* first blk of next plane      */  ALT_NAND_FIRST_BLOCK_OF_NEXT_PLANE,
     /* page_size_in_32              */  ALT_NAND_PAGE_SIZE / sizeof(uint32_t),
+    /* page_shift                   */  ALT_NAND_PAGE_SHIFT,
     /* blk_shift                    */  ALT_NAND_BLOCK_SHIFT,
     /* dma_burst_length             */  0,
     /* ecc_correct                  */  ALT_NAND_ECC_CORRECT,
@@ -378,11 +385,11 @@ ALT_STATUS_CODE alt_nand_block_erase(const uint32_t block_addr,
                                            alt_nand_callback_t completion_callback,
                                            void *completion_arg)
 {
-    int32_t            ret = ALT_E_SUCCESS;
-    int32_t            res = -1;
-    uint32_t        bank = alt_nand_bank_get();
-    const uint32_t    interrupt_status_register = alt_nand_get_interrupt_status_register_addr( bank );
-    const uint32_t    addr = alt_nand_compose_map10_cmd_addr( bank, block_addr, 0 );
+    int32_t ret = ALT_E_SUCCESS;
+    int32_t res = -1;
+    uint32_t bank = alt_nand_bank_get();
+    const uint32_t interrupt_status_register = alt_nand_get_interrupt_status_register_addr( bank );
+    const uint32_t addr = alt_nand_compose_map10_cmd_addr( bank, block_addr, 0 );
     
     alt_write_word(interrupt_status_register, ALT_UINT32_MASK );
 
@@ -398,20 +405,49 @@ ALT_STATUS_CODE alt_nand_block_erase(const uint32_t block_addr,
         ret = ALT_E_ERROR;
     }
 
+    if (ret == ALT_E_SUCCESS && completion_callback != NULL)
+    {
+        (*completion_callback)(ret, completion_arg);
+    }
+
     return ret;
 }
 
-ALT_STATUS_CODE alt_nand_page_read(const uint32_t page_addr, 
-                                         const uint32_t num_pages,
-                                         void *dest,
-                                         const uint32_t dest_size)
+ALT_STATUS_CODE alt_nand_page_read(  const uint32_t page_addr,
+                                     const uint32_t num_pages,
+                                     void *dest,
+                                     const uint32_t dest_size)
 {
-    /* currently only one page */
+    ALT_STATUS_CODE ret = ALT_E_SUCCESS;
+    uint32_t i;
+
     uint32_t bank  = alt_nand_bank_get();     
     uint32_t page  = alt_nand_page_address_get(page_addr);
     uint32_t block = alt_nand_block_address_get(page_addr);
 
-    return alt_nand_full_page_read_with_map10( bank, block, page, (uint32_t *)dest);
+    /* The number of pages should not cross a block boundary */
+    if( page + num_pages - 1 >= flash->pages_per_blk)
+    {
+        dprintf("FAIL: The number of pages crosses the block boundary. \n");
+        return ALT_E_BAD_ARG;
+    }
+
+    /* dest_size should be large enough to receive all the data. */
+    if( dest_size < num_pages*flash->page_size )
+    {
+        dprintf("FAIL: The input buffer can't hold the requested data size. \n");
+        return ALT_E_BUF_OVF;
+    }
+
+    /*use dummy way to read multiple pages for now*/
+    for( i = 0 ; i < num_pages ; i++ )
+    {
+        ret = alt_nand_full_page_read_with_map10( bank, block, page+i, (uint32_t *)dest + i*flash->page_size_32);
+
+        if(ret != ALT_E_SUCCESS) break;
+    }
+
+    return ret;
 }
 
 ALT_STATUS_CODE alt_nand_read_page(uint32_t block, uint32_t page, uint32_t * buf)
@@ -599,12 +635,35 @@ ALT_STATUS_CODE alt_nand_page_write(const uint32_t page_addr,
                                           const void *src,
                                           const uint32_t src_size)
 {
+    ALT_STATUS_CODE ret = ALT_E_SUCCESS;
+    uint32_t i;
     /* currently only one page */
     uint32_t bank  = alt_nand_bank_get();     
     uint32_t page  = alt_nand_page_address_get(page_addr);
     uint32_t block = alt_nand_block_address_get(page_addr);
-   
-    return alt_nand_full_page_write_with_map10( bank, block, page, (uint32_t *)src);
+
+    /* The number of pages should not cross a block boundary */
+    if( page + num_pages - 1 >= flash->pages_per_blk)
+    {
+        dprintf("FAIL: The number of pages crosses the block boundary. \n");
+        return ALT_E_BAD_ARG;
+    }
+
+    if( src_size % flash->page_size )
+    {
+        dprintf("FAIL: Don't allow write partial page.\n");
+        return ALT_E_BAD_ARG;
+    }
+
+    /*use dummy way to write multiple pages for now*/
+    for( i = 0 ; i < num_pages ; i++ )
+    {
+        ret = alt_nand_full_page_write_with_map10( bank, block, page+i, (uint32_t *)src + i*flash->page_size_32);
+
+        if(ret != ALT_E_SUCCESS) break;
+    }
+
+    return ret;
 }
 
 ALT_STATUS_CODE alt_nand_page_dma_read(const uint32_t page_addr, 
@@ -622,7 +681,7 @@ ALT_STATUS_CODE alt_nand_page_dma_read(const uint32_t page_addr,
     uint32_t bank  = alt_nand_bank_get();     
     uint32_t page;
     uint32_t block;
-    int i;
+    uint32_t i;
 
     for (i = 0; (i < num_pages) && (buff_size >= flash->page_size); i++) {
 
@@ -663,7 +722,7 @@ ALT_STATUS_CODE alt_nand_page_dma_write(const uint32_t page_addr,
     uint32_t bank  = alt_nand_bank_get();     
     uint32_t page;
     uint32_t block;
-    int i;
+    uint32_t i;
 
     for (i = 0; (i < num_pages) && (buff_size >= flash->page_size); i++) {
 
@@ -811,7 +870,19 @@ uint32_t alt_nand_spare_size_get(void)
 
 bool alt_nand_block_is_bad(const uint32_t block_addr)
 {
-    return false;
+    bool block_is_bad = ALT_E_FALSE;
+    uint32_t block_number = block_addr >> flash->blk_shift;
+    uint32_t block_table_index = block_number / 32;
+    uint32_t block_bit_position = block_number % 32;
+
+    alt_nand_bad_block_table_get(nand_bad_block_table, ALT_NAND_NUM_OF_BLOCK_TOTAL/32);
+
+    if ((( nand_bad_block_table[block_table_index] >> block_bit_position) & 0x1) == ALT_NAND_BAD_BLOCK_FLAG)
+    {
+        block_is_bad = ALT_E_TRUE;
+    }
+
+    return block_is_bad;
 }
 
 ALT_STATUS_CODE alt_nand_bad_block_table_get(alt_nand_bad_block_table_t bad_block_table,
@@ -821,11 +892,11 @@ ALT_STATUS_CODE alt_nand_bad_block_table_get(alt_nand_bad_block_table_t bad_bloc
     uint32_t completion_arg = 0;
     uint32_t total_blocks = (flash->onfi_dev_num_luns * flash->onfi_dev_num_blks_per_lun);
     uint32_t addr = (total_blocks - 1) << (flash->blk_shift + flash->page_shift);  /* highest block is reseved for bad block table  */
-    uint32_t buff[ALT_NAND_PAGE_SIZE];
-    int i;
+    uint32_t buff[ALT_NAND_PAGE_SIZE] = {0};
+    uint32_t i;
 
     alt_nand_page_dma_read( addr, 1, buff, sizeof(buff), dma_callback, &completion_arg);
-    for (i = 0; i <ALT_NAND_NUM_OF_BLOCK_TOTAL/32; i++) 
+    for (i = 0; i <bad_block_table_len; i++)
     {
         bad_block_table[i] = buff[i];
     }
@@ -944,7 +1015,7 @@ int32_t alt_nand_full_page_read_with_map10(const uint32_t bank, const uint32_t b
     }
     else
     {
-        /*printf("FAIL: Timeout loading NAND page. (%08lX,%ld,%ld)\n", res, bank, page_addr); */
+        dprintf("FAIL: Timeout loading NAND page. (%08lX,%ld,%ld)\n", res, bank, page_addr);
         ret = ALT_E_ERROR;
     }
 
@@ -1127,7 +1198,7 @@ int32_t alt_nand_full_page_write_with_map10(const uint32_t bank, const uint32_t 
     }
     else
     {
-        /*printf("FAIL: Timeout loading NAND page. (%08lX,%ld,%ld)\n", res, bank, page_addr); */
+        dprintf("FAIL: Timeout loading NAND page. (%08lX,%ld,%ld)\n", res, bank, page_addr);
         ret = 1;
     }
 
@@ -1269,6 +1340,10 @@ void alt_nand_dma_write_cmd_structure( const uint32_t bank, const uint32_t block
 void alt_nand_dma_page_callback(ALT_STATUS_CODE status, void *callback_arg)
 {
     /*printf("NAND DMA read Callback is successful.\n"); */
+    /*do nothing for now*/
+    (void)status;
+    (void)callback_arg;
+
     return;
 }
 

@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/include/hwlib.h#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/include/hwlib.h#1 $
  */
 
 #ifndef __HWLIB_H__

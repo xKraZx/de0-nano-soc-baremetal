@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_qspi.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_qspi.c#2 $
  */
 
 #include <string.h>
@@ -47,7 +47,6 @@
 #include <socal/socal.h>
 #include <alt_printf.h>
 #include "alt_config.h"
-#include "safeclib/safe_lib.h"
 
 #if defined (soc_a10)
 #include "socal/alt_ecc_qspi.h"
@@ -101,6 +100,7 @@
 #define ALT_QSPI_SUPPORT_MICRON_128             1
 #define ALT_QSPI_SUPPORT_MICRON_512             1
 #define ALT_QSPI_SUPPORT_MICRON_1024            1
+#define ALT_QSPI_SUPPORT_MICRON_2048            1
 
 #elif  !(ALT_QSPI_SUPPORT_MICRON_M25P40==1)       && \
        !(ALT_QSPI_SUPPORT_MICRON_M25P16==1)       && \
@@ -112,7 +112,8 @@
        !(ALT_QSPI_SUPPORT_MACRONIX_MX66L51235==1) && \
        !(ALT_QSPI_SUPPORT_MICRON_128==1)          && \
        !(ALT_QSPI_SUPPORT_MICRON_512==1)          && \
-       !(ALT_QSPI_SUPPORT_MICRON_1024==1)
+       !(ALT_QSPI_SUPPORT_MICRON_1024==1)         && \
+       !(ALT_QSPI_SUPPORT_MICRON_2048==1)
 
 /* cyclone5 board - N25Q00AA
    arria5   board - N25Q512S
@@ -302,7 +303,9 @@ static ALT_STATUS_CODE alt_qspi_MX25L25635_MX66L51235_enable(void);
 static ALT_STATUS_CODE alt_qspi_N25Q128_enable(void);
 #endif
 
-#if (ALT_QSPI_SUPPORT_MICRON_512==1) || (ALT_QSPI_SUPPORT_MICRON_1024==1)
+#if (ALT_QSPI_SUPPORT_MICRON_512==1) || \
+	(ALT_QSPI_SUPPORT_MICRON_1024==1) || \
+	(ALT_QSPI_SUPPORT_MICRON_2048==1)
 static ALT_STATUS_CODE alt_qspi_N25Q512A_N25Q00AA_enable(void);
 static ALT_STATUS_CODE alt_qspi_N25Q512A_N25Q00AA_wait_write(uint32_t timeout);
 #endif
@@ -900,6 +903,84 @@ static ALT_QSPI_DEV_CONFIG_t qspi_configs[] =
     },
 #endif
 
+#if (ALT_QSPI_SUPPORT_MICRON_2048==1)
+    {
+        ALT_QSPI_STIG_RDID_JEDECID_MICRON, /* .manuf_id */
+        0xBA, /* .mem_type */
+        0x22, /* .mem_cap */
+        0x00, /* .ext_id_mask */
+        0x00, /* .ext_id_val */
+        ALT_QSPI_CFG_SELCLKPHASE_E_ACT, /* .clk_phase */
+        ALT_QSPI_CFG_SELCLKPOL_E_HIGH,   /* .clk_pol */
+        56,   /* .max_freq_mhz */
+        50,   /* .tshsl_ns */
+        0,    /* .tsd2d_ns */
+        10,   /* .tchsh_ns */
+        10,   /* .tslch_ns */
+        256,  /* .page_size */
+        3,    /* .addr_size */
+        ALT_QSPI_MODE_SINGLE, /* .inst_type */
+        ALT_QSPI_STIG_OPCODE_FASTREAD_QUAD_IO, /* .read_op_code */
+        ALT_QSPI_MODE_QUAD, /* .read_addr_xfer_type */
+        ALT_QSPI_MODE_QUAD, /* .read_data_xfer_type */
+        10,   /* .read_dummy_cycles */
+        ALT_QSPI_STIG_OPCODE_PP, /* .write_op_code */
+        ALT_QSPI_MODE_SINGLE, /* .write_addr_xfer_type */
+        ALT_QSPI_MODE_SINGLE, /* .write_data_xfer_type */
+        0,    /* .write_dummy_cycles */
+        2,    /* .erase_count */
+        {4*1024, 64*1024}, /* .erase_sizes */
+        {ALT_QSPI_STIG_OPCODE_SUBSEC_ERASE,
+         ALT_QSPI_STIG_OPCODE_SEC_ERASE}, /* .erase_cmds */
+        1,    /* .erase_sector_idx */
+        false,/* .support_chip_erase */
+        256*1024*1024, /* .device_size */
+        true, /* .micron_multi_die */
+        32*1024*1024, /* .die_size */
+        alt_qspi_N25Q512A_N25Q00AA_enable, /* .init_func */
+        alt_qspi_N25Q512A_N25Q00AA_wait_write, /* .wait_func */
+        "MICRON_2048L"
+    },
+    {
+        ALT_QSPI_STIG_RDID_JEDECID_MICRON, /* .manuf_id */
+        0xBB, /* .mem_type */
+        0x22, /* .mem_cap */
+        0x00, /* .ext_id_mask */
+        0x00, /* .ext_id_val */
+        ALT_QSPI_CFG_SELCLKPHASE_E_ACT, /* .clk_phase */
+        ALT_QSPI_CFG_SELCLKPOL_E_HIGH,   /* .clk_pol */
+        56,   /* .max_freq_mhz */
+        50,   /* .tshsl_ns */
+        0,    /* .tsd2d_ns */
+        10,   /* .tchsh_ns */
+        10,   /* .tslch_ns */
+        256,  /* .page_size */
+        3,    /* .addr_size */
+        ALT_QSPI_MODE_SINGLE, /* .inst_type */
+        ALT_QSPI_STIG_OPCODE_FASTREAD_QUAD_IO, /* .read_op_code */
+        ALT_QSPI_MODE_QUAD, /* .read_addr_xfer_type */
+        ALT_QSPI_MODE_QUAD, /* .read_data_xfer_type */
+        10,   /* .read_dummy_cycles */
+        ALT_QSPI_STIG_OPCODE_PP, /* .write_op_code */
+        ALT_QSPI_MODE_SINGLE, /* .write_addr_xfer_type */
+        ALT_QSPI_MODE_SINGLE, /* .write_data_xfer_type */
+        0,    /* .write_dummy_cycles */
+        2,    /* .erase_count */
+        {4*1024, 64*1024}, /* .erase_sizes */
+        {ALT_QSPI_STIG_OPCODE_SUBSEC_ERASE,
+         ALT_QSPI_STIG_OPCODE_SEC_ERASE}, /* .erase_cmds */
+        1,    /* .erase_sector_idx */
+        false,/* .support_chip_erase */
+        256*1024*1024, /* .device_size */
+        true, /* .micron_multi_die */
+        32*1024*1024, /* .die_size */
+        alt_qspi_N25Q512A_N25Q00AA_enable, /* .init_func */
+        alt_qspi_N25Q512A_N25Q00AA_wait_write, /* .wait_func */
+        "MICRON_2048U"
+    },
+#endif
+
+
 };
 
 #if (ALT_QSPI_SUPPORT_SPANSION_S25FL116K==1)
@@ -1003,8 +1084,10 @@ ALT_STATUS_CODE alt_qspi_S25FL256_S25FL512S_enable(void)
 }
 #endif
 
-#if (ALT_QSPI_SUPPORT_MICRON_512==1) || (ALT_QSPI_SUPPORT_MICRON_1024==1)
-/* Micron commands, for 512 Mib, 1 Gib (64 MiB, 128 MiB) parts. */
+#if (ALT_QSPI_SUPPORT_MICRON_512==1) || \
+	(ALT_QSPI_SUPPORT_MICRON_1024==1) || \
+	(ALT_QSPI_SUPPORT_MICRON_2048)
+/* Micron commands, for 512 Mib, 1 Gib (64 MiB, 128 MiB), 2Gib parts. */
 #define ALT_QSPI_STIG_OPCODE_N25Q512A_RESET_EN             (0x66)
 #define ALT_QSPI_STIG_OPCODE_N25Q512A_RESET_MEM            (0x99)
 #define ALT_QSPI_STIG_OPCODE_N25Q512A_RDFLGSR              (0x70)
@@ -1056,20 +1139,27 @@ static ALT_STATUS_CODE alt_qspi_N25Q512A_N25Q00AA_wait_write(uint32_t time_out)
     }
 
     /* Wait for the flag status register */
-    do
+    if(status == ALT_E_SUCCESS)
     {
-        /* Read flag status register */
-        status = alt_qspi_read_register(ALT_QSPI_STIG_OPCODE_N25Q512A_RDFLGSR, &fsr);
-        if (status != ALT_E_SUCCESS)
-        {
-            break;
-        }
-        if (fsr & 0x80)
-        {
-            break;
-        }
+    	do
+	{
+            /*Read flag status register */
+	    status = alt_qspi_read_register(ALT_QSPI_STIG_OPCODE_N25Q512A_RDFLGSR, &fsr);
+	    if (status != ALT_E_SUCCESS)
+	    {
+	        break;
+            }
+	    if (fsr & 0x80)
+	    {
+	        break;
+	    }
+	}
+        while (time_out-- || infinite);
     }
-    while (time_out-- || infinite);
+    else
+    {
+	return status;
+    }
 
     if (time_out == (uint32_t)-1 && !infinite)
     {
@@ -1198,7 +1288,7 @@ static ALT_STATUS_CODE alt_qspi_configure_device(ALT_QSPI_DEV_CONFIG_t * qspi_co
     uint8_t mem_type;
     uint8_t mem_cap;
     uint8_t ext_id;
-    int i;
+    uint32_t i;
 
     /* Query device capabilities */
     if (status == ALT_E_SUCCESS)
@@ -1243,7 +1333,7 @@ static ALT_STATUS_CODE alt_qspi_configure_device(ALT_QSPI_DEV_CONFIG_t * qspi_co
             }
 
             /* found it */
-            memcpy_s(qspi_config, sizeof(ALT_QSPI_DEV_CONFIG_t),&qspi_configs[i], sizeof(ALT_QSPI_DEV_CONFIG_t));
+            *qspi_config = qspi_configs[i];
 
             dprintf("DEBUG[QSPI]: detected device = %s.\n", qspi_config->friendly_name);
 
@@ -1330,7 +1420,7 @@ ALT_STATUS_CODE alt_qspi_init(void)
     ALT_STATUS_CODE status = ALT_E_SUCCESS;
     alt_freq_t qspi_clk_freq = 0;
     ALT_QSPI_BAUD_DIV_t div_bits;
-
+    uint32_t ALT_QSPI_RESET_TMO = 10000;
     /* Validate QSPI module input clocks.
     /  - pclk    - l4_mp_clk
     /  - hclk    - l4_mp_clk
@@ -1367,6 +1457,16 @@ ALT_STATUS_CODE alt_qspi_init(void)
 #elif defined(soc_a10)
     alt_clrbits_word(ALT_RSTMGR_PER0MODRST_ADDR, ALT_RSTMGR_PER0MODRST_QSPI_SET_MSK);
 #endif
+    
+    while (ALT_QSPI_RESET_TMO && !alt_qspi_is_idle())
+    {
+        ALT_QSPI_RESET_TMO--;
+    }
+
+    if (ALT_QSPI_RESET_TMO == 0)
+    {
+        status = ALT_E_TMO;
+    }
 
     /* Configure the remap address register, no remap */
     if (status == ALT_E_SUCCESS) 
@@ -2728,9 +2828,9 @@ static bool is_pow_2(uint32_t n)
  / Return the log base 2 value of a number that is known to be a power of 2.
 */
 static uint32_t log2u(uint32_t value)
-    {
+{
     uint32_t exp = 0;
-    while ((exp < 32) && (value != (1 << exp))) 
+    while ((exp < 32) && (value != (uint32_t)(1 << exp)))
     {
         ++exp;
     }
@@ -2753,10 +2853,6 @@ ALT_STATUS_CODE alt_qspi_dma_config_set(const uint32_t single_type_sz, const uin
     if ((single_type_sz != 4) || (burst_type_sz != 4))
     {
         return ALT_E_BAD_ARG;
-    }
-    if (burst_type_sz < single_type_sz) 
-    {
-        return ALT_E_ERROR;
     }
 
     /* Both parameter values must be a power of 2 between 1 and 32728. */
@@ -2785,6 +2881,7 @@ static ALT_STATUS_CODE alt_qspi_stig_cmd_helper(uint32_t reg_value, uint32_t tim
 {
     ALT_STATUS_CODE status = ALT_E_SUCCESS;
     bool infinite = (timeout == ALT_QSPI_TIMEOUT_INFINITE);
+    uint32_t ALT_QSPI_STIG_CMD_TMO = 10000;
 
     alt_write_word(ALT_QSPI_FLSHCMD_ADDR, reg_value);
     alt_write_word(ALT_QSPI_FLSHCMD_ADDR, reg_value | ALT_QSPI_FLSHCMD_EXECCMD_E_EXECUTE);
@@ -2799,6 +2896,17 @@ static ALT_STATUS_CODE alt_qspi_stig_cmd_helper(uint32_t reg_value, uint32_t tim
     } while (timeout-- || infinite);
 
     if (timeout == (uint32_t) -1 && !infinite) 
+    {
+        status = ALT_E_TMO;
+    }
+
+
+    while (ALT_QSPI_STIG_CMD_TMO && !alt_qspi_is_idle())
+    {
+        ALT_QSPI_STIG_CMD_TMO--;
+    } 
+
+    if (ALT_QSPI_STIG_CMD_TMO == 0)
     {
         status = ALT_E_TMO;
     }

@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_cache.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_cache.c#1 $
  */
 
 #include "alt_cache.h"
@@ -1167,6 +1167,12 @@ ALT_STATUS_CODE alt_cache_l2_init(void)
     /* Query the cache characteristics */
 
     uint32_t auxctrl = alt_read_word(ALT_MPUL2_AUX_CONTROL_ADDR);
+ 
+    /* Read from cache Control Register */
+    uint32_t ctrl = alt_read_word(ALT_MPUL2_CONTROL_ADDR);
+    
+    /* Unset Enable Bit */
+    alt_write_word(ALT_MPUL2_CONTROL_ADDR, ctrl & ~ALT_MPUL2_CONTROL_EN_SET_MSK);
 
     if (auxctrl & ALT_MPUL2_AUX_CONTROL_ASSOCIATIVITY_SET_MSK)
     {
@@ -1201,6 +1207,9 @@ ALT_STATUS_CODE alt_cache_l2_init(void)
     
     /* Clear interrupts just in case. */
     alt_cache_l2_int_status_clear(ALT_CACHE_L2_INTERRUPT_ALL);
+
+    /* Restore Control Register */
+    alt_write_word(ALT_MPUL2_CONTROL_ADDR, ctrl);
 
     return ALT_E_SUCCESS;
 }
@@ -1658,10 +1667,12 @@ ALT_STATUS_CODE alt_cache_l2_int_status_clear(uint32_t interrupt)
     return ALT_E_SUCCESS;
 }
 
-__attribute__((weak)) ALT_STATUS_CODE alt_int_dist_pending_clear(ALT_INT_INTERRUPT_t int_id)
+#if defined(soc_cv_av)
+__attribute__((weak)) ALT_STATUS_CODE alt_int_dist_pending_clear(__attribute__((unused))ALT_INT_INTERRUPT_t int_id)
 {
     return ALT_E_SUCCESS;
 }
+#endif
 
 #if defined(soc_cv_av)
 static __inline uint32_t get_current_cpu_num(void)
@@ -1757,7 +1768,7 @@ ALT_STATUS_CODE alt_cache_l2_ecc_start(void * block, size_t size)
     for (way_lock = 0; way_lock < way_count; ++way_lock)
     {
         register uint32_t * block2;
-        register int i;
+        register uint32_t i;
 
         /* Lock the current way for Data and Instruction. */
         alt_write_word(ALT_MPUL2_D_LOCKDOWNx_ADDR(cpu_affinity), ~(1 << way_lock) & alt_cache_l2_waymask);
@@ -1802,6 +1813,10 @@ ALT_STATUS_CODE alt_cache_l2_ecc_start(void * block, size_t size)
     alt_int_dist_pending_clear(ALT_INT_INTERRUPT_L2_ECC_UNCORRECTED_IRQ);
 
 #elif defined(soc_a10)
+
+    /*a10 doesn't use the two arguments. It is for quiet the gnc compiler flag -Wextra*/
+    (void)block;
+    (void)size;
 
     if (alt_cache_l2_is_enabled() == false)
     {

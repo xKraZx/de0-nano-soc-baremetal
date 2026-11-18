@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_timers.c#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/src/hwmgr/alt_timers.c#1 $
  */
 
 /******************************************************************************
@@ -557,12 +557,15 @@ uint32_t alt_gpt_curtime_nanosecs_get(ALT_GPT_TIMER_t tmr_id)
     return alt_gpt_curtime_get_kernl(tmr_id, ALT_NANOSECS_IN_A_SEC);
 }
 
+
 /****************************************************************************************/
 /* alt_gpt_delay_ns() - This will stall for "delay" nanoseconds after the passed in "time" using */
 /* the given timer. This allows you to call alt_gpt_counter_get(), perform work, then call */
 /* this function to insure that the proper amount of time has passed since the first call */
-/* Note: if you wait too long between calling alt_gpt_count_get(), the counter may loop, */
-/*   causing timing to be wrong */
+/* Note 1: if you wait too long between calling alt_gpt_count_get(), the counter may loop, */
+/* causing timing to be wrong */
+/* Note 2: It doesn't support ALT_GPT_CPU_GLOBAL_TMR. But user can use alt_gpt_cpu_gblt_delay_ns() */
+/* instead.*/
 /****************************************************************************************/
 
 uint32_t alt_gpt_delay_ns(ALT_GPT_TIMER_t tmr_id, uint32_t start_counter, uint32_t nanoseconds)
@@ -644,6 +647,63 @@ uint32_t alt_gpt_delay_ns(ALT_GPT_TIMER_t tmr_id, uint32_t start_counter, uint32
     return 0;
 }
 
+
+/****************************************************************************************/
+/* alt_gpt_cpu_gblt_delay_ns() is similar to alt_gpt_delay_ns().                        */
+/* It uses ALT_GPT_CPU_GLOBAL_TMR to do the timing.                                     */
+/****************************************************************************************/
+
+uint32_t alt_gpt_cpu_gblt_delay_ns(uint64_t nanoseconds)
+{
+    uint32_t prescaler = alt_globaltmr_prescaler_get();
+    ALT_CLK_t clk;
+    uint64_t ns_as_counter64 = nanoseconds;
+    uint64_t start_counter;
+    uint32_t freq;
+    uint64_t stop_time64, curtime64, prior_curtime64;
+    uint64_t timer_max = (~ 0);
+
+    /* Step 1 - convert tmr_id to clk id */
+    clk = ALT_CLK_MPU_PERIPH;
+    alt_clk_freq_get(clk, &freq);
+
+    /* convert nanoseconds to counter ticks */
+    if(ns_as_counter64 * freq > ns_as_counter64) /*no overflow*/
+    {
+        ns_as_counter64 *= freq;
+        ns_as_counter64 /= (prescaler + 1);
+        ns_as_counter64 /= (1000000000);
+        ns_as_counter64 += 1;
+    }
+    else /*ns_as_counter64 is big. It causes ns_as_counter64 * freq overflow*/
+    {
+        ns_as_counter64 /= (1000000000);
+        ns_as_counter64 *= freq;
+        ns_as_counter64 /= (prescaler + 1);
+        ns_as_counter64 += 1;
+    }
+
+    start_counter = alt_globaltmr_get64();
+    while( (timer_max - start_counter) < ns_as_counter64)
+    {
+        while( start_counter < alt_globaltmr_get64());
+
+        ns_as_counter64 -= (timer_max - start_counter);
+
+        start_counter = alt_globaltmr_get64();
+    }
+
+    stop_time64 = alt_globaltmr_get64() + ns_as_counter64;
+
+    curtime64 = alt_globaltmr_get64();
+    do
+    {
+        prior_curtime64 = curtime64;
+        curtime64 = alt_globaltmr_get64();
+    }while( stop_time64 >= curtime64 && prior_curtime64 <= curtime64);
+
+    return 0;
+}
 
 /****************************************************************************************/
 /* alt_gpt_counter_get() returns the value that the specified timer would reset to,     */
@@ -815,7 +875,7 @@ uint32_t alt_gpt_freq_get(ALT_GPT_TIMER_t tmr_id)
     {
         bigfreq = (uint64_t) freq;
         divd = ((((uint64_t) alt_gpt_reset_value_get(tmr_id)) + 1) *
-                    ((uint64_t) (alt_gpt_prescaler_get(tmr_id) + 1)));
+                    ((uint64_t) (alt_gpt_prescaler_get(tmr_id)) + 1));
             /* Convert the reset value to 64-bit before the addition to avoid a potential */
             /* rollover to zero. But add one to the prescaler value before the conversion */
             /* to 64-bit -- no potential for rollover  and integer addition is faster */
@@ -858,7 +918,7 @@ static uint32_t alt_gpt_time_get_kernl(ALT_GPT_TIMER_t tmr_id, uint32_t mult)
     if (alt_clk_freq_get(clk, &freq) == ALT_E_SUCCESS)
     {
         bigtime = ((((uint64_t) alt_gpt_reset_value_get(tmr_id)) + 1) *
-                            ((uint64_t) (alt_gpt_prescaler_get(tmr_id) + 1)));
+                            ((uint64_t) (alt_gpt_prescaler_get(tmr_id)) + 1));
                 /* Convert the reset value to 64-bit before the addition to avoid a potential
                  * rollover to zero. But add one to the prescaler value before the conversion
                  * to 64-bit -- no potential for rollover and integer addition is faster */
@@ -933,7 +993,7 @@ static uint32_t alt_gpt_maxtime_get_kernl(ALT_GPT_TIMER_t tmr_id, uint32_t mult)
     if (alt_clk_freq_get(clk, &freq) == ALT_E_SUCCESS)
     {
         bigtime = (((uint64_t) alt_gpt_maxcounter_get(tmr_id)) + 1)
-                                * ((uint64_t) (alt_gpt_prescaler_get(tmr_id) + 1));
+                                * ((uint64_t) (alt_gpt_prescaler_get(tmr_id)) + 1);
         bigtime *= (uint64_t) mult;                 /*scale the output */
         bigtime /= (uint64_t) freq;
         time = (bigtime > UINT32_MAX) ? 0xFFFFFFFF : (uint32_t) bigtime;

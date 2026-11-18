@@ -31,7 +31,7 @@
 ******************************************************************************/
 
 /*
- * $Id: //acds/rel/18.1std/embedded/ip/hps/altera_hps/hwlib/include/alt_nand.h#1 $
+ * $Id: //acds/rel/20.1/embedded/ip/hps/altera_hps/hwlib/include/alt_nand.h#1 $
  */
 
 /*! \file
@@ -1157,6 +1157,9 @@ bool alt_nand_block_is_bad(const uint32_t block_addr);
  */
 #define ALT_NAND_BAD_BLOCK_MARKER               0
 
+#define ALT_NAND_GOOD_BLOCK_FLAG     0
+#define ALT_NAND_BAD_BLOCK_FLAG      1
+
 /*!
  * This type defines the data structure used to hold the bad block table.
  *
@@ -1166,8 +1169,8 @@ bool alt_nand_block_is_bad(const uint32_t block_addr);
  * elements.
  *
  * Each bit holds the defect status of a block in the device. The LSB bit position
- * of the first element of the array corressponds to the defect status of Block
- * 0. The MSB of the first element of the array corressponds to the defect status
+ * of the first element of the array corresponds to the defect status of Block
+ * 0. The MSB of the first element of the array corresponds to the defect status
  * of Block 31. The second element of the array contains the defect status of the
  * next 32 consecutive blocks of the device (Blocks 32-63) and so on.
  *
