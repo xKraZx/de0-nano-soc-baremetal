@@ -42,7 +42,7 @@ DEFINES	:= -Dsoc_cv_av \
 
 LINKER_SCRIPT 		:= $(COMPONENTS)/$(TARGET).ld
 MULTILIBFLAGS 		:= -mfloat-abi=softfp -mcpu=cortex-a9 -mfpu=neon
-LDFLAGS				:= -Wl,--gc-sections,-Map=$(BUILD_DIR)/$(TARGET).map --specs=nosys.specs -Wl,--defsym=__stack=_stack
+LDFLAGS				:= -Wl,--gc-sections,-Map=$(BUILD_DIR)/$(TARGET).map --specs=nosys.specs
 ASFLAGS 			:= -mcpu=cortex-a9 -I$(PROJECT_ROOT)/hw
 CFLAGS 				:= $(MULTILIBFLAGS) -g -O0 -Wall \
 							-fdata-sections -ffunction-sections \

@@ -41,8 +41,6 @@
  * Zmiany względem oryginału:
  *  - kod przeniesiony z bloku __asm__("...") w pliku C do pliku asemblera,
  *  - dodana dyrektywa .fpu (instrukcja vmsr przy asemblacji przez `as`),
- *  - ustawienie wskaźnika stosu na symbol _stack ze skryptu linkera
- *    przed skokiem do _mainCRTStartup,
  *  - usunięty zapis do NSACR (bity 20-21 są w Cortex-A9 zarezerwowane;
  *    program działa w trybie Secure, NSACR dotyczy tylko trybu Non-secure),
  *  - dodana bariera isb po zapisie CPACR, przed dostępem do FPEXC
@@ -75,7 +73,6 @@
     .fpu neon
 
     .section .vectors, "ax"
-    .extern _stack
     .extern alt_int_handler_irq
     .extern exception_report
     .global _vector_table
@@ -162,9 +159,6 @@ _socfpga_main:
     ldr r0, =_vector_table
     mcr p15, 0, r0, c12, c0, 0
     isb
-    ldr r0, =_stack
-    bic r0, r0, #7
-    mov sp, r0
     b _mainCRTStartup
 
 hardware_init_hook:

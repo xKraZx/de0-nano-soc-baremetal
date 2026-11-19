@@ -32,8 +32,9 @@
  *    __data_start itd.), osobne sekcje .ARM.extab i .ARM.exidx,
  *  - bitstream FPGA (sekcja .rbf, sw/src/fpga/fpga_bitstream.s) na początku
  *    .data z wyrównaniem do 32 B,
- *  - stos 10 MiB na końcu obszaru ram (_stack), granica sterty __heap_limit,
- *  - długość obszaru ram 1007M (oryginał: 1023M).
+ *  - symbol __stack na końcu obszaru ram – wierzchołek stosów, które
+ *    ustawia _stack_init z newlib; sterta (od end w górę) nie ma limitu
+ *    (_sbrk z libnosys).
  */
 
 OUTPUT_FORMAT("elf32-littlearm", "elf32-bigarm",
@@ -46,7 +47,7 @@ MEMORY
 {
     boot_rom (rx)  : ORIGIN = 0xfffd0000, LENGTH = 64K
     oc_ram   (rwx) : ORIGIN = 0xffff0000, LENGTH = 64K
-    ram      (rwx) : ORIGIN = 0x00100000, LENGTH = 1007M
+    ram      (rwx) : ORIGIN = 0x00100000, LENGTH = 1023M
 }
 
 SECTIONS
@@ -279,15 +280,7 @@ SECTIONS
      * Stack at the end of RAM
      */
 
-    _stack = ORIGIN(ram) + LENGTH(ram);
-
-    PROVIDE(__stack = _stack);
-
-    _stack_end = _stack - 10M;
-    PROVIDE(__stack_end = _stack_end);
-
-    _heap_limit = _stack_end;
-    PROVIDE(__heap_limit = _heap_limit);
+    __stack = ORIGIN(ram) + LENGTH(ram);
 
     /*
      * Debug information
