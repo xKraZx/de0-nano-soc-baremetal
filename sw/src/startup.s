@@ -42,7 +42,11 @@
  *  - kod przeniesiony z bloku __asm__("...") w pliku C do pliku asemblera,
  *  - dodana dyrektywa .fpu (instrukcja vmsr przy asemblacji przez `as`),
  *  - ustawienie wskaźnika stosu na symbol _stack ze skryptu linkera
- *    przed skokiem do _mainCRTStartup.
+ *    przed skokiem do _mainCRTStartup,
+ *  - usunięty zapis do NSACR (bity 20-21 są w Cortex-A9 zarezerwowane;
+ *    program działa w trybie Secure, NSACR dotyczy tylko trybu Non-secure),
+ *  - dodana bariera isb po zapisie CPACR, przed dostępem do FPEXC
+ *    (wymaganie ARMv7).
  */
 
     .fpu neon
@@ -53,11 +57,9 @@
     .global _socfpga_main
 
 lowlevel_init:
-    mrc p15, 0, r0, c1, c1, 2
-    orr r0, r0, #(0x3<<20)
-    mcr p15, 0, r0, c1, c1, 2
     ldr r0, =(0xf << 20)
     mcr p15, 0, r0, c1, c0, 2
+    isb
     mov r3, #0x40000000
     vmsr fpexc, r3
     bx lr
