@@ -45,15 +45,12 @@ headers: $(H_DIR)/$(PRJ).h
 $(RBF_FILE): $(SOF_FILE)
 	quartus_cpf -c $(SOF_FILE) $(RBF_FILE)
 
-$(H_DIR)/$(PRJ).h: $(SOPC_FILE)
+$(H_DIR)/$(PRJ).h: $(QIP_FILE)
 	$(CMD_MKDIR) $(H_DIR)
 	sopc-create-header-files $(SOPC_FILE) --output-dir $(H_DIR)
 
 $(QIP_FILE): $(QSF)
 	qsys-generate $(QSF) --synthesis=VERILOG --output-directory=$(QSD)
-
-.PHONY: $(SOPC_FILE) 
-$(SOPC_FILE): $(QIP_FILE)
 
 
 $(SOF_FILE): $(QIP_FILE) $(SRC)
