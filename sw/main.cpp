@@ -1,6 +1,5 @@
 
 #include <alt_printf.h>
-#include <alt_watchdog.h>
 #include "fpga_image.hpp"
 #include "fpga_loader.hpp"
 #include "h2f_bridge_demo.hpp"
@@ -8,8 +7,6 @@
 
 int main( void )
 {
-    alt_wdog_uninit();
-
     const FpgaImage &image = fpga_image_get();
 
     printf("INFO: FPGA image at %p, size = %u bytes.\n",

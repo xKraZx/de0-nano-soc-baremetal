@@ -59,10 +59,12 @@
  *    nieużywany, FIQ): zapis r0-r12 i lr na stosie trybu wyjątku i wywołanie
  *    exception_report() (src/exception_report.cpp), która wypisuje opis
  *    wyjątku na UART; program zatrzymuje się w pętli (_exception_hang),
- *  - odblokowanie asynchronicznych data abortów (cpsie a), żeby błędy
- *    zgłaszane z opóźnieniem przez magistralę (np. przez mosty FPGA) nie
- *    zostawały niezauważone; wykonywane w hardware_init_hook(), którą
- *    _mainCRTStartup z newlib wywołuje po ustawieniu stosów.
+ *  - hardware_init_hook(), którą _mainCRTStartup z newlib wywołuje po
+ *    ustawieniu stosów i wyzerowaniu .bss, a przed konstruktorami C++:
+ *    wyłączenie watchdogów (alt_wdog_uninit() z HWLib – SPL zostawia
+ *    watchdog L4WD0 w stanie po BootROM) oraz odblokowanie asynchronicznych
+ *    data abortów (cpsie a), żeby błędy zgłaszane z opóźnieniem przez
+ *    magistralę (np. przez mosty FPGA) nie zostawały niezauważone.
  *
  * Stosy wszystkich trybów (SVC, IRQ, Abort, Undefined, FIQ) ustawia
  * _stack_init z newlib (wywoływana przez _mainCRTStartup) na podstawie
@@ -75,6 +77,7 @@
     .section .vectors, "ax"
     .extern alt_int_handler_irq
     .extern exception_report
+    .extern alt_wdog_uninit
     .global _vector_table
     .global lowlevel_init
     .global _socfpga_main
@@ -162,5 +165,7 @@ _socfpga_main:
     b _mainCRTStartup
 
 hardware_init_hook:
+    push {r4, lr}
+    bl alt_wdog_uninit
     cpsie a
-    bx lr
+    pop {r4, pc}
