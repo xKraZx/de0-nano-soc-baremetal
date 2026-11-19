@@ -29,7 +29,8 @@
  *    cvav-ddr.ld, sw/src/startup.s),
  *  - nowy układ sekcji z symbolami granic (__text_start, __rodata_start,
  *    __data_start itd.), osobne sekcje .ARM.extab i .ARM.exidx,
- *  - bitstream FPGA (de0_nano_soc.o) w .data z wyrównaniem do 32 B,
+ *  - bitstream FPGA (sekcja .rbf, sw/src/fpga/fpga_bitstream.s) na początku
+ *    .data z wyrównaniem do 32 B,
  *  - stos 10 MiB na końcu obszaru ram (_stack), granica sterty __heap_limit,
  *  - długość obszaru ram 1007M (oryginał: 1023M).
  */
@@ -221,8 +222,7 @@ SECTIONS
         __data_start = .;
 
         . = ALIGN(32);
-        *de0_nano_soc.o(.data)
-        *de0_nano_soc.o(.rodata)
+        KEEP(*(.rbf))
         . = ALIGN(8);
 
         *(.data)

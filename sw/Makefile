@@ -42,7 +42,7 @@ DEFINES	:= -Dsoc_cv_av \
 LINKER_SCRIPT 		:= $(COMPONENTS)/$(TARGET).ld
 MULTILIBFLAGS 		:= -mfloat-abi=softfp -mcpu=cortex-a9 -mfpu=neon
 LDFLAGS				:= -Wl,--gc-sections,-Map=$(BUILD_DIR)/$(TARGET).map --specs=nosys.specs -Wl,--defsym=__stack=_stack
-ASFLAGS 			:= -mcpu=cortex-a9
+ASFLAGS 			:= -mcpu=cortex-a9 -I$(PROJECT_ROOT)/hw
 CFLAGS 				:= $(MULTILIBFLAGS) -g -O0 -Wall \
 							-fdata-sections -ffunction-sections \
 							$(INCLUDES) \
@@ -83,7 +83,6 @@ SPL := $(BUILD_DIR)/baremetal-spl.sfp
 ELF := $(BUILD_DIR)/$(TARGET).axf
 BIN := $(BUILD_DIR)/$(TARGET).bin
 BINMKIMAGE 	:= $(BUILD_DIR)/$(TARGET)_mk.bin
-RBF_OBJ := $(BUILD_DIR)/$(HW_PRJ_NAME).o
 RBF := $(PROJECT_ROOT)/hw/$(HW_PRJ_NAME).rbf
 CONFIG_STAMP := $(BUILD_DIR)/.config
 QTS_STAMP := $(BUILD_DIR)/.qts
@@ -115,8 +114,8 @@ binary_file: $(BIN)
 $(BIN): $(ELF)
 	$(OC) -O binary $(ELF) $@
 
-$(ELF): $(OBJS) $(RBF_OBJ) $(LINKER_SCRIPT)
-	$(LD) $(LDFLAGS) -T$(LINKER_SCRIPT) $(MULTILIBFLAGS) $(OBJS) $(RBF_OBJ) -o $@
+$(ELF): $(OBJS) $(LINKER_SCRIPT)
+	$(LD) $(LDFLAGS) -T$(LINKER_SCRIPT) $(MULTILIBFLAGS) $(OBJS) -o $@
 
 $(OBJ_DIR)/%.o : %.cpp Makefile
 	mkdir -p $(@D)
@@ -130,12 +129,7 @@ $(OBJ_DIR)/%.o: %.s Makefile
 	mkdir -p $(@D)
 	$(AS) $(ASFLAGS) -c $< -o $@
 
-$(RBF_OBJ): $(RBF)
-	$(OC) -I binary -O elf32-littlearm -B arm \
-		--redefine-sym _binary__project_hw_de0_nano_soc_rbf_start=rbf_start \
-		--redefine-sym _binary__project_hw_de0_nano_soc_rbf_end=rbf_end \
-		--redefine-sym _binary__project_hw_de0_nano_soc_rbf_size=rbf_size \
-		$< $@
+$(OBJ_DIR)/src/fpga/fpga_bitstream.o: $(RBF)
 
 #///////////
 .PHONY: spl
