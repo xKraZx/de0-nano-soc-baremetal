@@ -145,7 +145,7 @@ $(SPL): $(CONFIG_STAMP) $(QTS_STAMP)
 build-mkimage: $(MKIMAGE)
 
 $(MKIMAGE): $(UNTAR_STAMP) $(CONFIG_STAMP)
-	make -C $(UBOOT_DIR) tools/mkimage
+	make CROSS_COMPILE=$(CROSS_COMPILE) ARCH=$(ARCH) -C $(UBOOT_DIR) tools/mkimage
 	@touch $@
 #///////////
 .PHONY: config
@@ -155,12 +155,12 @@ UBOOT_CONFIG := socfpga_de0_nano_soc_defconfig
 CONFIG_OVERRIDE := $(COMPONENTS)/$(TARGET).config
 
 $(CONFIG_STAMP): $(UNTAR_STAMP) $(CONFIG_OVERRIDE)
-	make -C $(UBOOT_DIR) $(UBOOT_CONFIG)
+	make CROSS_COMPILE=$(CROSS_COMPILE) ARCH=$(ARCH) -C $(UBOOT_DIR) $(UBOOT_CONFIG)
 	cd $(UBOOT_DIR) && \
-		./scripts/kconfig/merge_config.sh \
+		./scripts/kconfig/merge_config.sh -m \
 			.config \
 			$(CURDIR)/$(CONFIG_OVERRIDE)
-	make -C $(UBOOT_DIR) olddefconfig
+	make CROSS_COMPILE=$(CROSS_COMPILE) ARCH=$(ARCH) -C $(UBOOT_DIR) olddefconfig
 	@touch $@
 #///////////
 .PHONY: generate-qts
