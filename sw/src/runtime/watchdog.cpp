@@ -3,9 +3,9 @@
  *
  * BootROM włącza watchdog L4WD0, a SPL go nie obsługuje, więc BootROM i SPL
  * muszą przekazać sterowanie do programu przed upływem jego okresu
- * (ZMIANY.md 3.4). Funkcja wywoływana z hardware_init_hook() (src/startup.s)
- * odczytuje stan licznika, wyłącza watchdogi (alt_wdog_uninit()) i dopiero
- * potem wypisuje, ile czasu zostało do resetu.
+ * (ZMIANY.md 3.4). Funkcja wywoływana z hardware_init_hook()
+ * (src/runtime/startup.s) odczytuje stan licznika, wyłącza watchdogi
+ * (alt_wdog_uninit()) i dopiero potem wypisuje, ile czasu zostało do resetu.
  */
 
 extern "C" {

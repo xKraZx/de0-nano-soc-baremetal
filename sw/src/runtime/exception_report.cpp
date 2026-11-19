@@ -1,5 +1,5 @@
 /*
- * Opis wyjątków procesora na UART (wywoływany z src/startup.s).
+ * Opis wyjątków procesora na UART (wywoływany z src/runtime/startup.s).
  *
  * type – numer wektora (1 undefined, 2 SVC, 3 prefetch abort, 4 data abort,
  *        5 wektor nieużywany, 7 FIQ),

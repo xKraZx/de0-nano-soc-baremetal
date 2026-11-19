@@ -26,7 +26,7 @@
  *    INCLUDE arm-names.inc, tablica regionów __cs3_regions),
  *  - punkt wejścia _socfpga_main i sekcja .vectors na początku obszaru ram,
  *    zgodnie z konwencją HWLib (sw/components/hwlib/src/linkerscripts/
- *    cvav-ddr.ld, sw/src/startup.s); sekcja wyrównana do 32 B (wymaganie
+ *    cvav-ddr.ld, sw/src/runtime/startup.s); sekcja wyrównana do 32 B (wymaganie
  *    VBAR dla tablicy wektorów),
  *  - nowy układ sekcji z symbolami granic (__text_start, __rodata_start,
  *    __data_start itd.), osobne sekcje .ARM.extab i .ARM.exidx,

@@ -57,12 +57,12 @@
  *    przerwanego kodu; stos trybu IRQ ustawia alt_int_cpu_init(),
  *  - pozostałe wyjątki (undefined, SVC, prefetch abort, data abort, wektor
  *    nieużywany, FIQ): zapis r0-r12 i lr na stosie trybu wyjątku i wywołanie
- *    exception_report() (src/exception_report.cpp), która wypisuje opis
+ *    exception_report() (src/runtime/exception_report.cpp), która wypisuje opis
  *    wyjątku na UART; program zatrzymuje się w pętli (_exception_hang),
  *  - hardware_init_hook(), którą _mainCRTStartup z newlib wywołuje po
  *    ustawieniu stosów i wyzerowaniu .bss, a przed konstruktorami C++:
  *    wyłączenie watchdogów z raportem zapasu czasu
- *    (watchdog_disable_and_report() w src/watchdog.cpp – BootROM włącza
+ *    (watchdog_disable_and_report() w src/runtime/watchdog.cpp – BootROM włącza
  *    watchdog L4WD0, SPL go nie obsługuje) oraz odblokowanie asynchronicznych
  *    data abortów (cpsie a), żeby błędy zgłaszane z opóźnieniem przez
  *    magistralę (np. przez mosty FPGA) nie zostawały niezauważone.

@@ -36,7 +36,7 @@ odniesienia dla kodu projektu.
 
 ## Kod projektu oparty na HWLib
 
-- `sw/src/startup.s` – kod startowy oparty na
+- `sw/src/runtime/startup.s` – kod startowy oparty na
   `src/utils/alt_base.c` z tej biblioteki.
 
 ## Weryfikacja zgodności z oryginałem
