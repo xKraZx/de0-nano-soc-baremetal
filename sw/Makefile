@@ -170,10 +170,12 @@ $(CONFIG_STAMP): $(UNTAR_STAMP) $(CONFIG_OVERRIDE)
 .PHONY: generate-qts
 generate-qts: $(QTS_STAMP)
 
-HANDOFF_FILES := $(wildcard $(PROJECT_ROOT)/hw/hps_isw_handoff/*/*)
+HANDOFF_DIR := $(PROJECT_ROOT)/hw/hps_isw_handoff/$(HW_PRJ_NAME)_hps_0
+HANDOFF_FILES := $(wildcard $(HANDOFF_DIR)/*)
+QTS_DIR := $(UBOOT_DIR)/board/terasic/de0-nano-soc/qts
 
 $(QTS_STAMP): $(UNTAR_STAMP) $(HANDOFF_FILES)
-	python3 $(BSP_GENERATOR) -i $(PROJECT_ROOT)/hw/hps_isw_handoff/*/ -o $(UBOOT_DIR)/board/altera/cyclone5-socdk/qts
+	python3 $(BSP_GENERATOR) -i $(HANDOFF_DIR) -o $(QTS_DIR)
 	@touch $@
 #///////////
 .PHONY: unpack-uboot
