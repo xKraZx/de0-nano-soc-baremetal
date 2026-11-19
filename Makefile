@@ -1,6 +1,7 @@
 
 IMAGE := de0-nano-soc-baremetal
 CONTAINER := de0-nano-soc-baremetal
+export PROJECT_ROOT ?= $(CURDIR)
 
 .PHONY: all build run shell sdimage clean
 
