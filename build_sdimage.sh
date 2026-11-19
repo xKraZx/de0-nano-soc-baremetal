@@ -7,11 +7,7 @@ if [ -z "$QUARTUS_ROOTDIR" ]; then
     exit 1
 fi
 
-if [ -z "$PROJECT_ROOT" ]; then
-    echo "----- PROJECT_ROOT is not set:"
-    echo "----- export PROJECT_ROOT=/path/to/this/project/---/"
-    exit 1
-fi
+export PROJECT_ROOT="${PROJECT_ROOT:-$(cd "$(dirname "$0")" && pwd)}"
 
 export PATH="$QUARTUS_ROOTDIR/bin:$QUARTUS_ROOTDIR/sopc_builder/bin:$PATH"
 

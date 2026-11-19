@@ -1,9 +1,8 @@
 
 IMAGE := de0-nano-soc-baremetal
 CONTAINER := de0-nano-soc-baremetal
-export PROJECT_ROOT ?= $(CURDIR)
 
-.PHONY: all build run shell sdimage clean
+.PHONY: all build run shell clean
 
 all: build
 
@@ -46,9 +45,6 @@ run:
 	$(XHOST_RESET_CMD)
 
 shell: run
-
-sdimage:
-	$(PROJECT_ROOT)/tools/build_sdimage.sh
 
 clean:
 	-docker rm -f $(CONTAINER)
