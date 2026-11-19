@@ -57,8 +57,19 @@
  *    VFP/NEON niezachowywane przez wywoływane funkcje (d0-d7, d16-d31,
  *    FPSCR), wywołuje alt_int_handler_irq() z HWLib i wraca do
  *    przerwanego kodu; stos trybu IRQ ustawia alt_int_cpu_init(),
- *  - pozostałe wyjątki (undefined, SVC, prefetch abort, data abort, FIQ)
- *    zatrzymują program w pętli (_exception_hang).
+ *  - pozostałe wyjątki (undefined, SVC, prefetch abort, data abort, wektor
+ *    nieużywany, FIQ): zapis r0-r12 i lr na stosie trybu wyjątku i wywołanie
+ *    exception_report() (src/exception_report.cpp), która wypisuje opis
+ *    wyjątku na UART; program zatrzymuje się w pętli (_exception_hang),
+ *  - odblokowanie asynchronicznych data abortów (cpsie a), żeby błędy
+ *    zgłaszane z opóźnieniem przez magistralę (np. przez mosty FPGA) nie
+ *    zostawały niezauważone; wykonywane w hardware_init_hook(), którą
+ *    _mainCRTStartup z newlib wywołuje po ustawieniu stosów.
+ *
+ * Stosy wszystkich trybów (SVC, IRQ, Abort, Undefined, FIQ) ustawia
+ * _stack_init z newlib (wywoływana przez _mainCRTStartup) na podstawie
+ * symbolu __stack ze skryptu linkera; stos IRQ przestawia następnie
+ * alt_int_cpu_init() z HWLib.
  */
 
     .fpu neon
@@ -66,20 +77,22 @@
     .section .vectors, "ax"
     .extern _stack
     .extern alt_int_handler_irq
+    .extern exception_report
     .global _vector_table
     .global lowlevel_init
     .global _socfpga_main
+    .global hardware_init_hook
 
     .balign 32
 _vector_table:
     b _socfpga_main
-    b _exception_hang
-    b _exception_hang
-    b _exception_hang
-    b _exception_hang
-    b _exception_hang
+    b _undef_entry
+    b _svc_entry
+    b _pabort_entry
+    b _dabort_entry
+    b _unused_entry
     b _irq_entry
-    b _exception_hang
+    b _fiq_entry
 
 _irq_entry:
     sub lr, lr, #4
@@ -94,6 +107,41 @@ _irq_entry:
     pop {r0, r1}
     vmsr fpscr, r0
     ldm sp!, {r0-r3, r12, pc}^
+
+_undef_entry:
+    push {r0-r12, lr}
+    mov r0, #1
+    b _exception_common
+
+_svc_entry:
+    push {r0-r12, lr}
+    mov r0, #2
+    b _exception_common
+
+_pabort_entry:
+    push {r0-r12, lr}
+    mov r0, #3
+    b _exception_common
+
+_dabort_entry:
+    push {r0-r12, lr}
+    mov r0, #4
+    b _exception_common
+
+_unused_entry:
+    push {r0-r12, lr}
+    mov r0, #5
+    b _exception_common
+
+_fiq_entry:
+    push {r0-r12, lr}
+    mov r0, #7
+    b _exception_common
+
+_exception_common:
+    mov r1, sp
+    mrs r2, spsr
+    bl exception_report
 
 _exception_hang:
     b _exception_hang
@@ -118,3 +166,7 @@ _socfpga_main:
     bic r0, r0, #7
     mov sp, r0
     b _mainCRTStartup
+
+hardware_init_hook:
+    cpsie a
+    bx lr
