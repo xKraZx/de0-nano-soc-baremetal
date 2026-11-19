@@ -113,9 +113,6 @@ make -C sw clean
 
 The project is licensed under the GNU General Public License v3.0 (see `LICENCE`).
 
-Third-party components keep their own licenses:
-
-* HWLib – BSD-3-Clause, Intel Corporation (`sw/components/hwlib/License.txt`, origin in `UPSTREAM.md`)
-* U-Boot 2023.04 – GPL-2.0+ (license texts inside the archive, `Licenses/`)
-* linker script – based on `cycloneV-dk-ram.ld` from Sourcery CodeBench Lite (CodeSourcery, Mentor Graphics); see the file header
-* startup code – based on `alt_base.c` from HWLib (BSD-3-Clause); see the file header
+Third-party components (HWLib, U-Boot, the linker script and startup code bases, the FPGA project
+template, toolchain libraries and Intel FPGA IP) keep their own licenses; their origin, licenses and
+local modifications are listed in `THIRD_PARTY.md`.
