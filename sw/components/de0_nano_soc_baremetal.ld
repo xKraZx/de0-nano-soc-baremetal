@@ -26,7 +26,8 @@
  *    INCLUDE arm-names.inc, tablica regionów __cs3_regions),
  *  - punkt wejścia _socfpga_main i sekcja .vectors na początku obszaru ram,
  *    zgodnie z konwencją HWLib (sw/components/hwlib/src/linkerscripts/
- *    cvav-ddr.ld, sw/src/startup.s),
+ *    cvav-ddr.ld, sw/src/startup.s); sekcja wyrównana do 32 B (wymaganie
+ *    VBAR dla tablicy wektorów),
  *  - nowy układ sekcji z symbolami granic (__text_start, __rodata_start,
  *    __data_start itd.), osobne sekcje .ARM.extab i .ARM.exidx,
  *  - bitstream FPGA (sekcja .rbf, sw/src/fpga/fpga_bitstream.s) na początku
@@ -56,7 +57,7 @@ SECTIONS
 
     . = ORIGIN(ram);
 
-    .vector ALIGN(4) :
+    .vector ALIGN(32) :
     {
         __vector_start = .;
         KEEP(*(.vectors))

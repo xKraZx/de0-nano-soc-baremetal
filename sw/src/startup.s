@@ -47,14 +47,56 @@
  *    program działa w trybie Secure, NSACR dotyczy tylko trybu Non-secure),
  *  - dodana bariera isb po zapisie CPACR, przed dostępem do FPEXC
  *    (wymaganie ARMv7).
+ *
+ * Kod własny projektu (nie pochodzi z alt_base.c):
+ *  - tablica wektorów wyjątków (_vector_table) wyrównana do 32 B, ustawiana
+ *    w VBAR przed wywołaniem _mainCRTStartup; HWLib jest kompilowana
+ *    z ALT_INT_PROVISION_VECTOR_SUPPORT=0, więc nie dodaje własnej tablicy
+ *    i nie zmienia VBAR,
+ *  - wejście IRQ (_irq_entry): zapisuje r0-r3, r12, lr oraz rejestry
+ *    VFP/NEON niezachowywane przez wywoływane funkcje (d0-d7, d16-d31,
+ *    FPSCR), wywołuje alt_int_handler_irq() z HWLib i wraca do
+ *    przerwanego kodu; stos trybu IRQ ustawia alt_int_cpu_init(),
+ *  - pozostałe wyjątki (undefined, SVC, prefetch abort, data abort, FIQ)
+ *    zatrzymują program w pętli (_exception_hang).
  */
 
     .fpu neon
 
     .section .vectors, "ax"
     .extern _stack
+    .extern alt_int_handler_irq
+    .global _vector_table
     .global lowlevel_init
     .global _socfpga_main
+
+    .balign 32
+_vector_table:
+    b _socfpga_main
+    b _exception_hang
+    b _exception_hang
+    b _exception_hang
+    b _exception_hang
+    b _exception_hang
+    b _irq_entry
+    b _exception_hang
+
+_irq_entry:
+    sub lr, lr, #4
+    push {r0-r3, r12, lr}
+    vmrs r0, fpscr
+    push {r0, r1}
+    vpush {d0-d7}
+    vpush {d16-d31}
+    bl alt_int_handler_irq
+    vpop {d16-d31}
+    vpop {d0-d7}
+    pop {r0, r1}
+    vmsr fpscr, r0
+    ldm sp!, {r0-r3, r12, pc}^
+
+_exception_hang:
+    b _exception_hang
 
 lowlevel_init:
     ldr r0, =(0xf << 20)
@@ -66,6 +108,12 @@ lowlevel_init:
 
 _socfpga_main:
     bl lowlevel_init
+    mrc p15, 0, r0, c1, c0, 0
+    bic r0, r0, #(1 << 13)
+    mcr p15, 0, r0, c1, c0, 0
+    ldr r0, =_vector_table
+    mcr p15, 0, r0, c12, c0, 0
+    isb
     ldr r0, =_stack
     bic r0, r0, #7
     mov sp, r0
