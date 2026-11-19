@@ -61,8 +61,9 @@
  *    wyjątku na UART; program zatrzymuje się w pętli (_exception_hang),
  *  - hardware_init_hook(), którą _mainCRTStartup z newlib wywołuje po
  *    ustawieniu stosów i wyzerowaniu .bss, a przed konstruktorami C++:
- *    wyłączenie watchdogów (alt_wdog_uninit() z HWLib – SPL zostawia
- *    watchdog L4WD0 w stanie po BootROM) oraz odblokowanie asynchronicznych
+ *    wyłączenie watchdogów z raportem zapasu czasu
+ *    (watchdog_disable_and_report() w src/watchdog.cpp – BootROM włącza
+ *    watchdog L4WD0, SPL go nie obsługuje) oraz odblokowanie asynchronicznych
  *    data abortów (cpsie a), żeby błędy zgłaszane z opóźnieniem przez
  *    magistralę (np. przez mosty FPGA) nie zostawały niezauważone.
  *
@@ -77,7 +78,7 @@
     .section .vectors, "ax"
     .extern alt_int_handler_irq
     .extern exception_report
-    .extern alt_wdog_uninit
+    .extern watchdog_disable_and_report
     .global _vector_table
     .global lowlevel_init
     .global _socfpga_main
@@ -166,6 +167,6 @@ _socfpga_main:
 
 hardware_init_hook:
     push {r4, lr}
-    bl alt_wdog_uninit
+    bl watchdog_disable_and_report
     cpsie a
     pop {r4, pc}
