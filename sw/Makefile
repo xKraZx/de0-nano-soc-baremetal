@@ -31,7 +31,8 @@ RE 					:= $(CROSS_COMPILE)readelf
 INCLUDES := \
     -I$(HWLIB_DIR)/include \
     -I$(HWLIB_DIR)/include/soc_cv_av \
-    -I$(HWLIB_DIR)/include/soc_cv_av/socal
+    -I$(HWLIB_DIR)/include/soc_cv_av/socal \
+    -I$(PROJECT_ROOT)/hw/qsys_headers
 
 SRC_INCLUDES := $(shell find $(SRC_DIR) -type d)
 SRC_INCLUDES := $(addprefix -I,$(SRC_INCLUDES))

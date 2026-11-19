@@ -5,14 +5,19 @@ extern "C" {
 #include <alt_address_space.h>
 }
 
+#include <hps_0.h>
+
 #include <stdint.h>
 
 #include "h2f_bridge_demo.hpp"
 
 namespace
 {
+// Okno mostu HPS-to-FPGA w mapie adresów MPU Cyclone V (stałe, nie pochodzi
+// z Platform Designera; HWLib definiuje tylko okno mostu lekkiego).
 constexpr uint32_t H2F_FPGA_BASE = 0xC0000000;
-constexpr uint32_t DEMO_REG_OFFSET = 0x00010000;
+// reg32_pio podłączony do h2f_axi_master; offset z hw/qsys_headers/hps_0.h.
+constexpr uint32_t DEMO_REG_OFFSET = REG32_PIO_BASE;
 constexpr uint32_t DEMO_TEST_VALUE = 0x45;
 }
 
