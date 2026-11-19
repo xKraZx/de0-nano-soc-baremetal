@@ -1,3 +1,5 @@
+PROJECT_ROOT ?= $(abspath $(CURDIR)/..)
+
 BUILD_DIR := build
 COMPONENTS := components
 HWLIB_DIR := $(COMPONENTS)/hwlib
