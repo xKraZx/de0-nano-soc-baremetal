@@ -106,7 +106,8 @@ binary_mk: $(BINMKIMAGE)
 
 $(BINMKIMAGE): $(BIN) $(ELF) $(MKIMAGE)
 	ENTRYPOINT=$$($(RE) -h $(ELF) | awk '/Entry point address/ {print $$4}'); \
-	$(MKIMAGE) -A arm -O u-boot  -T standalone -C none -a 0x00100000 -e $$ENTRYPOINT -n bare-metal-example  -d $(BIN) $(BINMKIMAGE)
+	LOADADDR=$$($(RE) -l $(ELF) | awk '$$1 == "LOAD" {print $$4; exit}'); \
+	$(MKIMAGE) -A arm -O u-boot  -T standalone -C none -a $$LOADADDR -e $$ENTRYPOINT -n $(TARGET)  -d $(BIN) $(BINMKIMAGE)
 
 .PHONY: binary_file
 binary_file: $(BIN)
