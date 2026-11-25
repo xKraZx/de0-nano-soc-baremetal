@@ -1,12 +1,11 @@
 PRJ=de0_nano_soc
 
 QPF := $(PRJ).qpf
-QSF := $(PRJ).qsys
-QSD := $(PRJ)
+QSF := $(PRJ).qsf
+QSYS := $(PRJ).qsys
 
 JIC_FILE		:= $(PRJ).jic
 COF_FILE		:= $(PRJ).cof
-QIP_FILE  		:= $(QSD)/synthesis/$(PRJ).qip
 SOF_FILE  		:= $(PRJ).sof
 SOPC_FILE 		:= $(PRJ).sopcinfo
 RBF_FILE 		:= $(PRJ).rbf
@@ -31,10 +30,7 @@ quartus_edit:
 
 .PHONY: qsys_edit
 qsys_edit:
-	qsys-edit $(QSF) &
-
-.PHONY: qsys_generate
-qsys_generate: $(QIP_FILE)
+	qsys-edit $(QSYS) &
 
 .PHONY: quartus_generate
 quartus_generate:  $(SOF_FILE)
@@ -45,15 +41,11 @@ headers: $(H_DIR)/$(PRJ).h
 $(RBF_FILE): $(SOF_FILE)
 	quartus_cpf -c $(SOF_FILE) $(RBF_FILE)
 
-$(H_DIR)/$(PRJ).h: $(QIP_FILE)
+$(H_DIR)/$(PRJ).h: $(SOF_FILE)
 	$(CMD_MKDIR) $(H_DIR)
 	sopc-create-header-files $(SOPC_FILE) --output-dir $(H_DIR)
 
-$(QIP_FILE): $(QSF)
-	qsys-generate $(QSF) --synthesis=VERILOG --output-directory=$(QSD)
-
-
-$(SOF_FILE): $(QIP_FILE) $(SRC)
+$(SOF_FILE): $(QSYS) $(QSF) $(SRC)
 	quartus_sh --flow compile  $(QPF)
 
 $(JIC_FILE): $(COF_FILE) $(SOF_FILE)
@@ -68,7 +60,6 @@ clean:
 	        hps_sdram_p0_summary.csv \
 	        $(PRJ)_assignment_defaults.qdf \
 			.qsys_edit \
-	  		$(QSD) \
 			$(SOF_FILE) \
 			$(H_DIR)\
 			$(RBF_FILE)\
