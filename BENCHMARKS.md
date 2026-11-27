@@ -10,6 +10,6 @@ The Platform Designer system (`hw/de0_nano_soc.qsys`) contains the memory used a
 |---|---|
 | `onchip_memory2_0` | on-chip RAM (M10K), 4 KiB, 32-bit data, single port, not initialized; slave of the HPS-to-FPGA bridge (`h2f_axi_master`) at offset `0x0`, i.e. at `0xC0000000` in the HPS address map |
 
-All components of the system, including the HPS-to-FPGA bridge, are clocked by `pll_0.outclk0` (50 MHz, generated from the 50 MHz board oscillator `clk_0`, which drives only the PLL reference input). The bridge is 64 bits wide.
+All components of the system, including the HPS-to-FPGA bridge, are clocked by `pll_0.outclk0` (50 MHz, generated from the 50 MHz board oscillator `clk_0`, which drives only the PLL reference input). The bridge is 32 bits wide, the same as the memory, so the interconnect contains no width adapters.
 
 The other components of the template system (the PIOs and the system ID on the lightweight HPS-to-FPGA bridge) are not used by the measurements.
