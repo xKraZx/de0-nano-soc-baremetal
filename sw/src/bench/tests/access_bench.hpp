@@ -5,15 +5,21 @@
 #include "benchmark.hpp"
 #include "targets.hpp"
 
-using AccessKernel = uint32_t (*)(volatile void *addr, uint32_t count);
+using AccessKernel = uint32_t (*)(volatile void *addr, uint32_t count, uint32_t *result);
+
+enum class Direction
+{
+    Write,
+    Read,
+};
 
 class AccessBench : public Benchmark
 {
 public:
     constexpr AccessBench(const char *name, const char *details, const Target &target,
-                          AccessKernel kernel, uint32_t access_bytes)
+                          AccessKernel kernel, uint32_t access_bytes, Direction direction)
         : name_(name), details_(details), target_(target), kernel_(kernel),
-          access_bytes_(access_bytes)
+          access_bytes_(access_bytes), direction_(direction), result_(0)
     {
     }
 
@@ -32,10 +38,13 @@ public:
 
 private:
     uint32_t expected_word(uint32_t offset) const;
+    uint32_t expected_sum() const;
 
     const char *name_;
     const char *details_;
     const Target &target_;
     AccessKernel kernel_;
     uint32_t access_bytes_;
+    Direction direction_;
+    uint32_t result_;
 };
