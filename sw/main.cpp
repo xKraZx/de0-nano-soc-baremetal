@@ -3,10 +3,14 @@
 #include "bridges.hpp"
 #include "fpga_image.hpp"
 #include "fpga_loader.hpp"
+#include "pmu.hpp"
+#include "sysinfo.hpp"
 
 
 int main( void )
 {
+    sysinfo_print_build();
+
     const FpgaImage &image = fpga_image_get();
 
     printf("INFO: FPGA image at %p, size = %u bytes.\n",
@@ -23,6 +27,9 @@ int main( void )
     }
 
     printf("INFO: Initialization complete.\n\n");
+
+    pmu_init();
+    sysinfo_print_conditions();
 
 error:
 

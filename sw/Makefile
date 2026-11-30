@@ -79,6 +79,10 @@ OBJS := $(addprefix $(OBJ_DIR)/,$(OBJS))
 
 DEPS := $(OBJS:.o=.d)
 
+GIT_VERSION := $(shell git --no-optional-locks -C $(PROJECT_ROOT) describe --always --dirty 2>/dev/null || echo unknown)
+VERSION_FILE := $(BUILD_DIR)/version
+$(shell mkdir -p $(BUILD_DIR) && echo '$(GIT_VERSION)' | cmp -s - $(VERSION_FILE) || echo '$(GIT_VERSION)' > $(VERSION_FILE))
+
 -include $(DEPS)
 
 #///////
@@ -135,6 +139,9 @@ $(OBJ_DIR)/%.o: %.s Makefile
 	$(AS) $(ASFLAGS) -c $< -o $@
 
 $(OBJ_DIR)/src/fpga/fpga_bitstream.o: $(RBF)
+
+$(OBJ_DIR)/src/platform/sysinfo.o: $(VERSION_FILE)
+$(OBJ_DIR)/src/platform/sysinfo.o: CXXFLAGS += -DBUILD_VERSION='"$(GIT_VERSION)"'
 
 #///////////
 .PHONY: spl
