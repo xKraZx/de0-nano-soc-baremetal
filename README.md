@@ -19,7 +19,8 @@ A **Docker-based environment** is provided for a reproducible build, including a
 | Path | Contents |
 |---|---|
 | `hw/` | Quartus project, Platform Designer system (`de0_nano_soc.qsys`), top-level Verilog and `Makefile` producing the bitstream (`.rbf`), the HPS handoff files and the address headers (`qsys_headers/`) |
-| `sw/main.cpp`, `sw/src/fpga/`, `sw/src/bridge/` | application: FPGA configuration from the HPS, HPS-to-FPGA bridge demo |
+| `sw/src/fpga/` | FPGA configuration from the HPS: the bitstream (`hw/de0_nano_soc.rbf`) is embedded in the program and loaded through the FPGA Manager |
+| `sw/main.cpp`, other directories in `sw/src/` | application code |
 | `sw/src/runtime/` | runtime support: startup code, exception vector table, IRQ entry, CPU exception reports, watchdog handling |
 | `sw/components/hwlib/` | Intel SoC FPGA HWLib, Cyclone V subset (see `UPSTREAM.md`) |
 | `sw/components/de0_nano_soc_baremetal.ld` | linker script |
@@ -34,7 +35,7 @@ A **Docker-based environment** is provided for a reproducible build, including a
 1. The BootROM loads the SPL from the SD card. Four copies of the SPL (64 KiB each) are stored at the start of an MBR partition of type `0xA2`.
 2. The SPL configures clocks, pins and SDRAM using the HPS settings from the Quartus handoff files, reads the program image (legacy U-Boot image at sector `0x200` of the partition), verifies its CRC, loads it at `0x00100000` and jumps to it.
 3. The program startup code installs the exception vector table, enables VFP/NEON and initializes the C library. The watchdog started by the BootROM is disabled and the remaining time margin is printed.
-4. `main` configures the FPGA through the FPGA Manager and accesses an FPGA register through the HPS-to-FPGA bridge.
+4. `main` configures the FPGA through the FPGA Manager and runs the application code.
 
 ## Requirements
 
