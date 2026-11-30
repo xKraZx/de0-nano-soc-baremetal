@@ -50,3 +50,11 @@ The `printf` implementation of HWLib sends a NUL byte (`\0`) after each string i
 | `cycles` | CPU cycles counted by the PMU cycle counter |
 
 Before its results each test prints `INFO: bench <group>/<test>: ...` with its description and the MMU and cache state. A rejected measurement (data error, counter overflow) or a failed test setup is reported as an `ERROR:` line instead of a CSV line. The last line is `INFO: done, <n> measurements, <n> errors`.
+
+### Tests
+
+| Group | Test | Kernel | What it measures |
+|---|---|---|---|
+| `REF` | `N1024` | `ref_loop` (assembly) | the measurement loop without any memory access, 1024 iterations: the cost of the loop and of the cycle-counter reads, to compare with tests using the same loop |
+
+The kernels of all tests share the same loop (`add`, `subs`, `bne`) and differ only in the memory access instruction, which also advances the address. The cycle counter is read inside the kernel, so the measured code contains no function calls and no stack accesses.
