@@ -7,6 +7,8 @@ constexpr uint32_t PMU_PMCR_C = 1u << 2;
 constexpr uint32_t PMU_PMCR_D = 1u << 3;
 constexpr uint32_t PMU_CYCLE_COUNTER = 1u << 31;
 
+extern "C" uint32_t pmu_measure_overhead();
+
 static inline uint32_t pmu_read_pmcr()
 {
     uint32_t v;
