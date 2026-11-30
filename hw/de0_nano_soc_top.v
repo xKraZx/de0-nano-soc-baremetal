@@ -87,6 +87,8 @@ module de0_nano_soc_top(
 wire reset;
 wire h2f_reset;
 
+wire pll_locked;
+
 wire warm_reset_hs_ack;
 wire warm_reset_hs_req;
 
@@ -129,6 +131,8 @@ end
 de0_nano_soc u0 (
         .clk_clk                         ( FPGA_CLK1_50        ), //   clk.clk
         .reset_reset_n                   ( ~reset              ), //   reset.reset_n
+        .pll_0_locked_export             ( pll_locked          ),
+        .reset_controller_0_reset_in1_reset ( ~pll_locked      ),
         .memory_mem_a                    ( HPS_DDR3_ADDR       ), //   memory.mem_a               
         .memory_mem_ba                   ( HPS_DDR3_BA         ), //   mem_ba              
         .memory_mem_ck                   ( HPS_DDR3_CK_P       ), //   mem_ck           
