@@ -12,4 +12,6 @@ The Platform Designer system (`hw/de0_nano_soc.qsys`) contains the memory used a
 
 All components of the system, including the HPS-to-FPGA bridge, are clocked by `pll_0.outclk0` (50 MHz, generated from the 50 MHz board oscillator `clk_0`, which drives only the PLL reference input). The bridge is 32 bits wide, the same as the memory, so the interconnect contains no width adapters.
 
+The components are held in reset until the PLL is locked: `reset_controller_0` combines the system reset with `~pll_0.locked` (connected in `hw/de0_nano_soc_top.v`).
+
 The other components of the template system (the PIOs and the system ID on the lightweight HPS-to-FPGA bridge) are not used by the measurements.

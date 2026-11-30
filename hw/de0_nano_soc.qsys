@@ -89,6 +89,14 @@
          type = "int";
       }
    }
+   element reset_controller_0
+   {
+      datum _sortIndex
+      {
+         value = "11";
+         type = "int";
+      }
+   }
    element sdram_jtag_bridge
    {
       datum _sortIndex
@@ -166,7 +174,13 @@
    internal="pb_pio.external_connection"
    type="conduit"
    dir="end" />
+ <interface name="pll_0_locked" internal="pll_0.locked" type="conduit" dir="end" />
  <interface name="reset" internal="clk_0.clk_in_reset" type="reset" dir="end" />
+ <interface
+   name="reset_controller_0_reset_in1"
+   internal="reset_controller_0.reset_in1"
+   type="reset"
+   dir="end" />
  <interface
    name="sw_in"
    internal="sw_pio.external_connection"
@@ -1005,6 +1019,36 @@
   <parameter name="gui_use_locked" value="true" />
  </module>
  <module
+   name="reset_controller_0"
+   kind="altera_reset_controller"
+   version="18.1"
+   enabled="1">
+  <parameter name="MIN_RST_ASSERTION_TIME" value="3" />
+  <parameter name="NUM_RESET_INPUTS" value="2" />
+  <parameter name="OUTPUT_RESET_SYNC_EDGES" value="deassert" />
+  <parameter name="RESET_REQUEST_PRESENT" value="0" />
+  <parameter name="RESET_REQ_EARLY_DSRT_TIME" value="1" />
+  <parameter name="RESET_REQ_WAIT_TIME" value="1" />
+  <parameter name="SYNC_DEPTH" value="2" />
+  <parameter name="USE_RESET_REQUEST_IN0" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN1" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN10" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN11" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN12" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN13" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN14" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN15" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN2" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN3" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN4" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN5" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN6" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN7" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN8" value="0" />
+  <parameter name="USE_RESET_REQUEST_IN9" value="0" />
+  <parameter name="USE_RESET_REQUEST_INPUT" value="0" />
+ </module>
+ <module
    name="sdram_jtag_bridge"
    kind="altera_jtag_avalon_master"
    version="18.1"
@@ -1166,6 +1210,11 @@
    kind="clock"
    version="18.1"
    start="pll_0.outclk0"
+   end="reset_controller_0.clk" />
+ <connection
+   kind="clock"
+   version="18.1"
+   start="pll_0.outclk0"
    end="onchip_memory2_0.clk1" />
  <connection
    kind="clock"
@@ -1191,42 +1240,51 @@
    kind="reset"
    version="18.1"
    start="clk_0.clk_reset"
+   end="reset_controller_0.reset_in0" />
+ <connection
+   kind="reset"
+   version="18.1"
+   start="reset_controller_0.reset_out"
    end="fpga_jtag_bridge.clk_reset" />
  <connection
    kind="reset"
    version="18.1"
-   start="clk_0.clk_reset"
+   start="reset_controller_0.reset_out"
    end="hps_jtag_bridge.clk_reset" />
  <connection
    kind="reset"
    version="18.1"
-   start="clk_0.clk_reset"
+   start="reset_controller_0.reset_out"
    end="sdram_jtag_bridge.clk_reset" />
  <connection
    kind="reset"
    version="18.1"
    start="clk_0.clk_reset"
-   end="led_pio.reset" />
+   end="pll_0.reset" />
  <connection
    kind="reset"
    version="18.1"
-   start="clk_0.clk_reset"
-   end="sw_pio.reset" />
- <connection
-   kind="reset"
-   version="18.1"
-   start="clk_0.clk_reset"
+   start="reset_controller_0.reset_out"
    end="sysid_qsys_0.reset" />
  <connection
    kind="reset"
    version="18.1"
-   start="clk_0.clk_reset"
+   start="reset_controller_0.reset_out"
    end="pb_pio.reset" />
- <connection kind="reset" version="18.1" start="clk_0.clk_reset" end="pll_0.reset" />
  <connection
    kind="reset"
    version="18.1"
-   start="clk_0.clk_reset"
+   start="reset_controller_0.reset_out"
+   end="sw_pio.reset" />
+ <connection
+   kind="reset"
+   version="18.1"
+   start="reset_controller_0.reset_out"
+   end="led_pio.reset" />
+ <connection
+   kind="reset"
+   version="18.1"
+   start="reset_controller_0.reset_out"
    end="onchip_memory2_0.reset1" />
  <interconnectRequirement for="$system" name="qsys_mm.clockCrossingAdapter" value="HANDSHAKE" />
  <interconnectRequirement for="$system" name="qsys_mm.enableEccProtection" value="FALSE" />
