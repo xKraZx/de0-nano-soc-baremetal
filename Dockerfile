@@ -113,4 +113,6 @@ RUN printf '%s\n' \
     > /usr/local/bin/quartus \
     && chmod +x /usr/local/bin/quartus
 
+RUN git config --system --add safe.directory '*'
+
 CMD ["bash"]
