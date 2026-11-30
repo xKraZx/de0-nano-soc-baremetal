@@ -25,3 +25,28 @@ At startup the program prints:
 * the measurement conditions: MPU clock, memory clock (`H2F_OCM_INFO_FREQ`), the SCTLR (MMU, caches, branch prediction), CPSR (interrupt masks, mode) and PMCR (cycle counter) registers, and the fixed overhead of a cycle-counter measurement.
 
 `git` is optional for a native build. The Docker image marks the mounted repository as safe for git, so the version is also available in the container.
+
+### Selecting measurement groups
+
+By default the program runs all measurement groups. To run only some of them, set `BENCH_GROUPS` to a space-separated list of group names, either for `make -C sw all BENCH_GROUPS="REF H2F"` or in the environment of `build_sdimage.sh` (`BENCH_GROUPS="H2F" ./build_sdimage.sh`). The selection is printed at the start of the measurements.
+
+### Log format
+
+Each measurement is repeated 100 times. The results are printed on the serial console as CSV lines after the header
+
+```
+# f_mhz,group,test,rep,bytes,accesses,cycles
+```
+
+The `printf` implementation of HWLib sends a NUL byte (`\0`) after each string it prints, so a log captured from the serial console contains NUL bytes, mostly at the start of lines. Remove them before parsing the log.
+
+| Column | Meaning |
+|---|---|
+| `f_mhz` | clock of the memory under test in MHz (`0` for tests without an FPGA memory) |
+| `group`, `test` | group and name of the test |
+| `rep` | repetition number |
+| `bytes` | bytes transferred in one measurement |
+| `accesses` | accesses to the memory under test in one measurement |
+| `cycles` | CPU cycles counted by the PMU cycle counter |
+
+Before its results each test prints `INFO: bench <group>/<test>: ...` with its description and the MMU and cache state. A rejected measurement (data error, counter overflow) or a failed test setup is reported as an `ERROR:` line instead of a CSV line. The last line is `INFO: done, <n> measurements, <n> errors`.

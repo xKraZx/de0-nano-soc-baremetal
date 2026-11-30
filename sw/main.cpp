@@ -4,6 +4,7 @@
 #include "fpga_image.hpp"
 #include "fpga_loader.hpp"
 #include "pmu.hpp"
+#include "runner.hpp"
 #include "sysinfo.hpp"
 
 
@@ -30,6 +31,8 @@ int main( void )
 
     pmu_init();
     sysinfo_print_conditions();
+
+    runner_run_all();
 
 error:
 

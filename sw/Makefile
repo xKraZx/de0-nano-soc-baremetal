@@ -83,6 +83,10 @@ GIT_VERSION := $(shell git --no-optional-locks -C $(PROJECT_ROOT) describe --alw
 VERSION_FILE := $(BUILD_DIR)/version
 $(shell mkdir -p $(BUILD_DIR) && echo '$(GIT_VERSION)' | cmp -s - $(VERSION_FILE) || echo '$(GIT_VERSION)' > $(VERSION_FILE))
 
+BENCH_GROUPS ?=
+BENCH_GROUPS_FILE := $(BUILD_DIR)/bench_groups
+$(shell mkdir -p $(BUILD_DIR) && echo '$(BENCH_GROUPS)' | cmp -s - $(BENCH_GROUPS_FILE) || echo '$(BENCH_GROUPS)' > $(BENCH_GROUPS_FILE))
+
 -include $(DEPS)
 
 #///////
@@ -142,6 +146,9 @@ $(OBJ_DIR)/src/fpga/fpga_bitstream.o: $(RBF)
 
 $(OBJ_DIR)/src/platform/sysinfo.o: $(VERSION_FILE)
 $(OBJ_DIR)/src/platform/sysinfo.o: CXXFLAGS += -DBUILD_VERSION='"$(GIT_VERSION)"'
+
+$(OBJ_DIR)/src/bench/runner.o: $(BENCH_GROUPS_FILE)
+$(OBJ_DIR)/src/bench/runner.o: CXXFLAGS += -DBENCH_GROUPS='"$(BENCH_GROUPS)"'
 
 #///////////
 .PHONY: spl
