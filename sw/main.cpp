@@ -1,8 +1,9 @@
 
 #include <alt_printf.h>
+#include "bridges.hpp"
 #include "fpga_image.hpp"
 #include "fpga_loader.hpp"
-#include "h2f_bridge_demo.hpp"
+#include "h2f_reg32.hpp"
 
 
 int main( void )
@@ -17,15 +18,20 @@ int main( void )
         goto error;
     }
 
-    printf("INFO: Initialization complete.\n\n");
-
-    if (h2f_bridge_demo_init() != ALT_E_SUCCESS) {
-        printf("ERROR: H2F bridge demo initialization failed.\n");
+    if (bridges_remap() != ALT_E_SUCCESS) {
+        printf("ERROR: Bridge address space remap failed.\n");
         goto error;
     }
 
-    if (h2f_bridge_demo_register_access() != ALT_E_SUCCESS) {
-        printf("ERROR: H2F bridge register demo failed.\n");
+    if (bridge_enable(ALT_BRIDGE_H2F) != ALT_E_SUCCESS) {
+        printf("ERROR: H2F bridge initialization failed.\n");
+        goto error;
+    }
+
+    printf("INFO: Initialization complete.\n\n");
+
+    if (h2f_reg32_run() != ALT_E_SUCCESS) {
+        printf("ERROR: H2F register example failed.\n");
         goto error;
     }
 
