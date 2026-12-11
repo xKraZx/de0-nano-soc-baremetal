@@ -90,7 +90,8 @@ wire h2f_reset;
 wire warm_reset_hs_ack;
 wire warm_reset_hs_req;
 
-wire [31:0] reg_loop;
+wire [31:0] reg_in;
+wire [31:0] reg_out;
 wire [6:0] led;
 reg led_int;
 reg [25:0] counter;
@@ -207,12 +208,27 @@ de0_nano_soc u0 (
         .led_out_export                  ( led                 ), //    led_out.export
         .sw_in_export                    ( SW                  ), //    sw_in.export
         .pb_in_export                    ( KEY                 ), //    pb_in.export
-		  .reg_32_external_connection_in_port (reg_loop),
-		  .reg_32_external_connection_out_port (reg_loop),
+        .reg_32_external_connection_in_port  ( reg_in  ),
+        .reg_32_external_connection_out_port ( reg_out ),
 
         .warm_reset_handshake_h2f_pending_rst_req_n ( ~warm_reset_hs_req ), // h2f_pending_rst_req_n
         .warm_reset_handshake_f2h_pending_rst_ack_n ( ~warm_reset_hs_ack )  // .f2h_pending_rst_ack_n
 
     );
+
+altsource_probe #(
+    .sld_auto_instance_index ("YES"),
+    .sld_instance_index      (0),
+    .instance_id             ("REG"),
+    .probe_width             (32),
+    .source_width            (32),
+    .source_initial_value    ("0"),
+    .enable_metastability    ("YES")
+) issp_reg32 (
+    .probe      ( reg_out      ),
+    .source     ( reg_in       ),
+    .source_clk ( FPGA_CLK1_50 ),
+    .source_ena ( 1'b1         )
+);
 
 endmodule
