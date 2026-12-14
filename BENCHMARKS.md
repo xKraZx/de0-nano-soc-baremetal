@@ -57,8 +57,9 @@ Before its results each test prints `INFO: bench <group>/<test>: ...` with its d
 | Group | Test | Kernel | What it measures |
 |---|---|---|---|
 | `REF` | `N1024` | `ref_loop` (assembly) | the measurement loop without any memory access, 1024 iterations: the cost of the loop and of the cycle-counter reads, to compare with tests using the same loop |
-| `H2F` | `W8`, `W16`, `W32` | `write_u8`, `write_u16`, `write_u32` (assembly: `strb`, `strh`, `str`) | writes through the HPS-to-FPGA bridge to the whole on-chip memory (4096 B), 8, 16 or 32 bits per access (4096, 2048 or 1024 accesses) |
+| `H2F` | `W8`, `W16`, `W32` | `write_u8`, `write_u16`, `write_u32` (assembly: `strb`, `strh`, `str`) | writes through the HPS-to-FPGA bridge to the whole on-chip memory `onchip_memory2_0` (4096 B), 8, 16 or 32 bits per access (4096, 2048 or 1024 accesses) |
 | `H2F` | `R8`, `R16`, `R32` | `read_u8`, `read_u16`, `read_u32` (assembly: `ldrb`, `ldrh`, `ldr`) | reads through the HPS-to-FPGA bridge of the whole on-chip memory, 8, 16 or 32 bits per access |
+| `LW` | `W8`, `W16`, `W32`, `R8`, `R16`, `R32` | the same kernels as `H2F` | the same accesses as the `H2F` tests with the same names, through the lightweight HPS-to-FPGA bridge to `onchip_memory2_1` |
 
 Tests of a memory in the FPGA enable the bridge they use before their measurements and disable it afterwards. Before each write measurement the memory is filled with the complement of the expected data; after it, the whole memory is read back and compared. Access number `i` writes the value `i`, truncated to the access width. Before each read measurement the memory is filled with the same pattern; the read kernel adds up the values it reads and the sum is compared with the expected one after the measurement. A mismatch rejects the measurement.
 
