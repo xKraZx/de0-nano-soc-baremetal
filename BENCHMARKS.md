@@ -31,6 +31,10 @@ At startup the program prints:
 
 By default the program runs all measurement groups. To run only some of them, set `BENCH_GROUPS` to a space-separated list of group names, either for `make -C sw all BENCH_GROUPS="REF H2F"` or in the environment of `build_sdimage.sh` (`BENCH_GROUPS="H2F" ./build_sdimage.sh`). The selection is printed at the start of the measurements.
 
+### Compiler flags of the C kernels
+
+The C kernels (`src/bench/kernels/c_kernels.cpp`) are compiled with the flags in `C_KERNEL_FLAGS` (default `-O0`), e.g. `make -C sw all C_KERNEL_FLAGS=-O2` or `C_KERNEL_FLAGS=-O2 ./build_sdimage.sh`. The flags are added after the common ones, only for this file; the rest of the program, including the assembly kernels, is always compiled with `-O0`. The flags are printed in the description of the C tests (`kernel=C -O2, ...`).
+
 ### Log format
 
 Each measurement is repeated 100 times. The results are printed on the serial console as CSV lines after the header
@@ -59,6 +63,7 @@ Before its results each test prints `INFO: bench <group>/<test>: ...` with its d
 | `REF` | `N1024` | `ref_loop` (assembly) | the measurement loop without any memory access, 1024 iterations: the cost of the loop and of the cycle-counter reads, to compare with tests using the same loop |
 | `H2F` | `W8`, `W16`, `W32` | `write_u8`, `write_u16`, `write_u32` (assembly: `strb`, `strh`, `str`) | writes through the HPS-to-FPGA bridge to the whole on-chip memory `onchip_memory2_0` (4096 B), 8, 16 or 32 bits per access (4096, 2048 or 1024 accesses) |
 | `H2F` | `R8`, `R16`, `R32` | `read_u8`, `read_u16`, `read_u32` (assembly: `ldrb`, `ldrh`, `ldr`) | reads through the HPS-to-FPGA bridge of the whole on-chip memory, 8, 16 or 32 bits per access |
+| `H2F` | `CW32`, `CR32` | `c_write_u32`, `c_read_u32` (C, `C_KERNEL_FLAGS`) | the same accesses as `W32` and `R32`, by a loop in C through a `volatile uint32_t *` (`p[i] = i`, `sum += p[i]`), with the cycle counter read and the barriers of the assembly kernels; the generated loop depends on the compiler flags |
 | `LW` | `W8`, `W16`, `W32`, `R8`, `R16`, `R32` | the same kernels as `H2F` | the same accesses as the `H2F` tests with the same names, through the lightweight HPS-to-FPGA bridge to `onchip_memory2_1` |
 | `SDRAM` | `W8`, `W16`, `W32`, `R8`, `R16`, `R32` | the same kernels as `H2F` | the same accesses as the `H2F` tests with the same names, to a 4 KiB buffer in the HPS SDRAM (a static array aligned to 4 KiB, in `.bss`), without a bridge: a reference for the bridge tests. With the MMU disabled these accesses are strongly-ordered, like the accesses through the bridges |
 

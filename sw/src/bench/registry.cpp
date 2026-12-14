@@ -16,6 +16,9 @@ AccessBench h2f_r8("R8", "kernel=asm, ldrb, 8-bit read", H2F_OCM, read_u8, 1, Di
 AccessBench h2f_r16("R16", "kernel=asm, ldrh, 16-bit read", H2F_OCM, read_u16, 2, Direction::Read);
 AccessBench h2f_r32("R32", "kernel=asm, ldr, 32-bit read", H2F_OCM, read_u32, 4, Direction::Read);
 
+AccessBench h2f_cw32("CW32", "kernel=C " C_KERNEL_FLAGS ", 32-bit write", H2F_OCM, c_write_u32, 4, Direction::Write);
+AccessBench h2f_cr32("CR32", "kernel=C " C_KERNEL_FLAGS ", 32-bit read", H2F_OCM, c_read_u32, 4, Direction::Read);
+
 AccessBench lw_w8("W8", "kernel=asm, strb, 8-bit write", LW_OCM, write_u8, 1, Direction::Write);
 AccessBench lw_w16("W16", "kernel=asm, strh, 16-bit write", LW_OCM, write_u16, 2, Direction::Write);
 AccessBench lw_w32("W32", "kernel=asm, str, 32-bit write", LW_OCM, write_u32, 4, Direction::Write);
@@ -41,6 +44,8 @@ Benchmark *const registry[] = {
     &h2f_r8,
     &h2f_r16,
     &h2f_r32,
+    &h2f_cw32,
+    &h2f_cr32,
     &lw_w8,
     &lw_w16,
     &lw_w32,

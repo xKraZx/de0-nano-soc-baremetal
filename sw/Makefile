@@ -87,6 +87,10 @@ BENCH_GROUPS ?=
 BENCH_GROUPS_FILE := $(BUILD_DIR)/bench_groups
 $(shell mkdir -p $(BUILD_DIR) && echo '$(BENCH_GROUPS)' | cmp -s - $(BENCH_GROUPS_FILE) || echo '$(BENCH_GROUPS)' > $(BENCH_GROUPS_FILE))
 
+C_KERNEL_FLAGS ?= -O0
+C_KERNEL_FLAGS_FILE := $(BUILD_DIR)/c_kernel_flags
+$(shell mkdir -p $(BUILD_DIR) && echo '$(C_KERNEL_FLAGS)' | cmp -s - $(C_KERNEL_FLAGS_FILE) || echo '$(C_KERNEL_FLAGS)' > $(C_KERNEL_FLAGS_FILE))
+
 -include $(DEPS)
 
 #///////
@@ -149,6 +153,12 @@ $(OBJ_DIR)/src/platform/sysinfo.o: CXXFLAGS += -DBUILD_VERSION='"$(GIT_VERSION)"
 
 $(OBJ_DIR)/src/bench/runner.o: $(BENCH_GROUPS_FILE)
 $(OBJ_DIR)/src/bench/runner.o: CXXFLAGS += -DBENCH_GROUPS='"$(BENCH_GROUPS)"'
+
+$(OBJ_DIR)/src/bench/kernels/c_kernels.o: $(C_KERNEL_FLAGS_FILE)
+$(OBJ_DIR)/src/bench/kernels/c_kernels.o: CXXFLAGS += $(C_KERNEL_FLAGS)
+
+$(OBJ_DIR)/src/bench/registry.o: $(C_KERNEL_FLAGS_FILE)
+$(OBJ_DIR)/src/bench/registry.o: CXXFLAGS += -DC_KERNEL_FLAGS='"$(C_KERNEL_FLAGS)"'
 
 #///////////
 .PHONY: spl
