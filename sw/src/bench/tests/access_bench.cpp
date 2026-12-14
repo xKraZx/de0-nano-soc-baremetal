@@ -39,7 +39,11 @@ uint32_t AccessBench::expected_sum() const
 
 bool AccessBench::setup()
 {
-    return bridge_enable(target_.bridge) == ALT_E_SUCCESS;
+    if (!target_.bridge) {
+        return true;
+    }
+
+    return bridge_enable(*target_.bridge) == ALT_E_SUCCESS;
 }
 
 void AccessBench::prepare(unsigned)
@@ -80,5 +84,7 @@ unsigned AccessBench::verify(unsigned)
 
 void AccessBench::teardown()
 {
-    bridge_disable(target_.bridge);
+    if (target_.bridge) {
+        bridge_disable(*target_.bridge);
+    }
 }

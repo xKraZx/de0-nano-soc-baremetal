@@ -23,6 +23,14 @@ AccessBench lw_w32("W32", "kernel=asm, str, 32-bit write", LW_OCM, write_u32, 4,
 AccessBench lw_r8("R8", "kernel=asm, ldrb, 8-bit read", LW_OCM, read_u8, 1, Direction::Read);
 AccessBench lw_r16("R16", "kernel=asm, ldrh, 16-bit read", LW_OCM, read_u16, 2, Direction::Read);
 AccessBench lw_r32("R32", "kernel=asm, ldr, 32-bit read", LW_OCM, read_u32, 4, Direction::Read);
+
+AccessBench sdram_w8("W8", "kernel=asm, strb, 8-bit write", SDRAM_BUF, write_u8, 1, Direction::Write);
+AccessBench sdram_w16("W16", "kernel=asm, strh, 16-bit write", SDRAM_BUF, write_u16, 2, Direction::Write);
+AccessBench sdram_w32("W32", "kernel=asm, str, 32-bit write", SDRAM_BUF, write_u32, 4, Direction::Write);
+
+AccessBench sdram_r8("R8", "kernel=asm, ldrb, 8-bit read", SDRAM_BUF, read_u8, 1, Direction::Read);
+AccessBench sdram_r16("R16", "kernel=asm, ldrh, 16-bit read", SDRAM_BUF, read_u16, 2, Direction::Read);
+AccessBench sdram_r32("R32", "kernel=asm, ldr, 32-bit read", SDRAM_BUF, read_u32, 4, Direction::Read);
 }
 
 Benchmark *const registry[] = {
@@ -39,5 +47,11 @@ Benchmark *const registry[] = {
     &lw_r8,
     &lw_r16,
     &lw_r32,
+    &sdram_w8,
+    &sdram_w16,
+    &sdram_w32,
+    &sdram_r8,
+    &sdram_r16,
+    &sdram_r32,
     nullptr
 };
