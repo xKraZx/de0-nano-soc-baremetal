@@ -8,14 +8,12 @@
  * (alt_wdog_uninit()) i dopiero potem wypisuje, ile czasu zostało do resetu.
  */
 
-extern "C" {
 #include <alt_clock_manager.h>
 #include <alt_watchdog.h>
 #include <socal/alt_l4wd.h>
 #include <socal/alt_rstmgr.h>
 #include <socal/hps.h>
 #include <socal/socal.h>
-}
 #include <alt_printf.h>
 #include <stdint.h>
 

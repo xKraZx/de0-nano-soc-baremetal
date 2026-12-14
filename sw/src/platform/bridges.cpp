@@ -1,6 +1,4 @@
-extern "C" {
 #include <alt_address_space.h>
-}
 
 #include "bridges.hpp"
 

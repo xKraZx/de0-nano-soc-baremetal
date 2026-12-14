@@ -1,9 +1,7 @@
 #pragma once
 
-extern "C" {
 #include <hwlib.h>
 #include <alt_bridge_manager.h>
-}
 
 #include <cstdint>
 

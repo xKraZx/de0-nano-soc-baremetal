@@ -1,8 +1,6 @@
 
-extern "C" {
 #include <alt_printf.h>
 #include <alt_fpga_manager.h>
-}
 
 #include "fpga_loader.hpp"
 
