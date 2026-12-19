@@ -17,7 +17,7 @@ uint32_t AccessBench::expected_word(uint32_t offset) const
         const uint32_t byte_offset = offset + b;
         const uint32_t access = byte_offset / access_bytes_;
         const uint32_t byte_in_access = byte_offset % access_bytes_;
-        const uint32_t value = (access >> (8 * byte_in_access)) & 0xFFu;
+        const uint32_t value = byte_in_access < 4 ? (access >> (8 * byte_in_access)) & 0xFFu : 0;
 
         word |= value << (8 * b);
     }
