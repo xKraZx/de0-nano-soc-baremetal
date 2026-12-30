@@ -22,8 +22,10 @@ int main( void )
         goto error;
     }
 
-    if (bridges_remap() != ALT_E_SUCCESS) {
-        printf("ERROR: Bridge address space remap failed.\n");
+    if (bridges_remap() != ALT_E_SUCCESS
+        || bridge_enable(ALT_BRIDGE_H2F) != ALT_E_SUCCESS
+        || bridge_enable(ALT_BRIDGE_LWH2F) != ALT_E_SUCCESS) {
+        printf("ERROR: Bridge initialization failed.\n");
         goto error;
     }
 

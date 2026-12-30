@@ -30,11 +30,9 @@ public:
     uint32_t bytes() const override { return target_.bytes; }
     uint32_t accesses() const override { return target_.bytes / access_bytes_; }
 
-    bool setup() override;
     void prepare(unsigned rep) override;
     uint32_t run() override;
     unsigned verify(unsigned rep) override;
-    void teardown() override;
 
 private:
     uint32_t expected_word(uint32_t offset) const;

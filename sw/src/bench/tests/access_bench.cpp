@@ -1,5 +1,4 @@
 #include "access_bench.hpp"
-#include "bridges.hpp"
 
 namespace
 {
@@ -37,15 +36,6 @@ uint32_t AccessBench::expected_sum() const
     return sum;
 }
 
-bool AccessBench::setup()
-{
-    if (!target_.bridge) {
-        return true;
-    }
-
-    return bridge_enable(*target_.bridge) == ALT_E_SUCCESS;
-}
-
 void AccessBench::prepare(unsigned)
 {
     volatile uint32_t *mem = words(target_.base);
@@ -80,11 +70,4 @@ unsigned AccessBench::verify(unsigned)
     }
 
     return errors;
-}
-
-void AccessBench::teardown()
-{
-    if (target_.bridge) {
-        bridge_disable(*target_.bridge);
-    }
 }

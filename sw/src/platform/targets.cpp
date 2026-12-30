@@ -12,5 +12,4 @@ const Target SDRAM_BUF = {
     reinterpret_cast<uintptr_t>(sdram_buffer),
     SDRAM_BUF_BYTES,
     0,
-    std::nullopt,
 };
