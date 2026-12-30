@@ -1,6 +1,9 @@
 #include <alt_clock_manager.h>
 #include <alt_printf.h>
 #include <hps_0.h>
+#include <socal/alt_rstmgr.h>
+#include <socal/hps.h>
+#include <socal/socal.h>
 
 #include <cstdint>
 
@@ -50,6 +53,13 @@ void sysinfo_print_conditions()
     uint32_t pmcr = pmu_read_pmcr();
     printf("INFO: PMCR = 0x%08x (E = %u, D = %u)\n",
            static_cast<unsigned int>(pmcr), bit(pmcr, 0), bit(pmcr, 3));
+
+    uint32_t brgmodrst = alt_read_word(ALT_RSTMGR_BRGMODRST_ADDR);
+    printf("INFO: BRGMODRST = 0x%08x (H2F = %u, LWH2F = %u, F2H = %u)\n",
+           static_cast<unsigned int>(brgmodrst),
+           bit(brgmodrst, ALT_RSTMGR_BRGMODRST_H2F_LSB),
+           bit(brgmodrst, ALT_RSTMGR_BRGMODRST_LWH2F_LSB),
+           bit(brgmodrst, ALT_RSTMGR_BRGMODRST_F2H_LSB));
 
     uint32_t min = UINT32_MAX;
     uint32_t max = 0;

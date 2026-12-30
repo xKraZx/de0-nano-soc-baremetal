@@ -23,7 +23,7 @@ The other components of the template system (the PIOs and the system ID on the l
 At startup the program prints:
 
 * the version of the code it was built from (`git describe --always --dirty`, or `unknown` if git is not available),
-* the measurement conditions: MPU clock, memory clock (`H2F_OCM_INFO_FREQ`), the SCTLR (MMU, caches, branch prediction), CPSR (interrupt masks, mode) and PMCR (cycle counter) registers, and the fixed overhead of a cycle-counter measurement.
+* the measurement conditions: MPU clock, memory clock (`H2F_OCM_INFO_FREQ`), the SCTLR (MMU, caches, branch prediction), CPSR (interrupt masks, mode) and PMCR (cycle counter) registers, the bridge reset register BRGMODRST of the reset manager (`1` = bridge held in reset, so `H2F = 0` and `LWH2F = 0` confirm that both HPS-to-FPGA bridges are enabled), and the fixed overhead of a cycle-counter measurement.
 
 `git` is optional for a native build. The Docker image marks the mounted repository as safe for git, so the version is also available in the container.
 
