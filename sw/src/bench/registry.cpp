@@ -1,4 +1,7 @@
+#include <newlib.h>
+
 #include "access_bench.hpp"
+#include "copy_bench.hpp"
 #include "kernels.hpp"
 #include "ref_bench.hpp"
 #include "registry.hpp"
@@ -41,6 +44,9 @@ AccessBench sdram_w32("W32", "kernel=asm, str, 32-bit write", SDRAM_BUF, write_u
 AccessBench sdram_r8("R8", "kernel=asm, ldrb, 8-bit read", SDRAM_BUF, read_u8, 1, Direction::Read);
 AccessBench sdram_r16("R16", "kernel=asm, ldrh, 16-bit read", SDRAM_BUF, read_u16, 2, Direction::Read);
 AccessBench sdram_r32("R32", "kernel=asm, ldr, 32-bit read", SDRAM_BUF, read_u32, 4, Direction::Read);
+
+CopyBench copy_memcpy_w("MEMCPY_W", "kernel=memcpy (newlib " _NEWLIB_VERSION "), SDRAM to FPGA", H2F_OCM, SDRAM_BUF);
+CopyBench copy_memcpy_r("MEMCPY_R", "kernel=memcpy (newlib " _NEWLIB_VERSION "), FPGA to SDRAM", SDRAM_BUF, H2F_OCM);
 }
 
 Benchmark *const registry[] = {
@@ -71,5 +77,7 @@ Benchmark *const registry[] = {
     &sdram_r32,
     &lw_cw8,
     &lw_cr8,
+    &copy_memcpy_w,
+    &copy_memcpy_r,
     nullptr
 };

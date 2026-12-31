@@ -20,3 +20,5 @@ uint32_t c_write_u32(volatile void *addr, uint32_t count, uint32_t *result);
 uint32_t c_read_u32(volatile void *addr, uint32_t count, uint32_t *result);
 uint32_t c_write_u8(volatile void *addr, uint32_t count, uint32_t *result);
 uint32_t c_read_u8(volatile void *addr, uint32_t count, uint32_t *result);
+
+extern "C" uint32_t copy_memcpy(void *destination, const void *source, uint32_t bytes);
