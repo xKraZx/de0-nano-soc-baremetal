@@ -18,3 +18,5 @@ extern "C" uint32_t read_u128(volatile void *addr, uint32_t count, uint32_t *res
 
 uint32_t c_write_u32(volatile void *addr, uint32_t count, uint32_t *result);
 uint32_t c_read_u32(volatile void *addr, uint32_t count, uint32_t *result);
+uint32_t c_write_u8(volatile void *addr, uint32_t count, uint32_t *result);
+uint32_t c_read_u8(volatile void *addr, uint32_t count, uint32_t *result);
